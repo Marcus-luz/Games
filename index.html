@@ -4,18 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RUN THE FIGUE AND KILL THE FIGUE</title>
+
+  <!--
+    ============================================================
+    🎨 ONDE TROCAR AS FONTES DO JOGO:
+    Altere o link do Google Fonts abaixo e os nomes das fontes
+    nas variáveis --font-title e --font-ui logo no início do CSS.
+    ============================================================
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg-dark: #161426;
-      --ink: #1a162b;
+      --font-title: 'Bangers', cursive;
+      --font-ui: 'Fredoka', system-ui, -apple-system, sans-serif;
+
+      --bg-arena: #110f1d;
+      --panel-bg: #1c1930;
+      --panel-border: #3a3363;
+      --ink: #0b0914;
+      --text-light: #f8f7ff;
+      --text-muted: #b6b0d6;
+
       --yellow: #ffd43b;
       --orange: #ff6b35;
-      --red: #ff3b5c;
+      --red: #ff3355;
       --green: #2ee59d;
       --blue: #38bdf8;
-      --purple: #9b5de5;
-      --cream: #fff9e6;
-      --card-bg: #ffffff;
+      --purple: #a855f7;
     }
 
     * {
@@ -31,9 +49,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-dark);
-      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: var(--ink);
+      background: var(--bg-arena);
+      font-family: var(--font-ui);
+      color: var(--text-light);
     }
 
     #gameCanvas {
@@ -43,7 +61,7 @@
       touch-action: none;
     }
 
-    /* HUD */
+    /* ==================== HUD ==================== */
     #hud {
       position: fixed;
       inset: 0;
@@ -57,23 +75,24 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 16px;
-      background: #1a162b;
-      border-bottom: 3px solid #1a162b;
+      height: 14px;
+      background: rgba(11, 9, 20, 0.9);
+      border-bottom: 2px solid var(--panel-border);
     }
 
     #xpBarFill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #38bdf8, #2ee59d);
-      transition: width 0.15s ease-out;
+      box-shadow: 0 0 12px rgba(46, 229, 157, 0.7);
+      transition: width 0.14s ease-out;
     }
 
     .hud-top {
       position: absolute;
       top: 22px;
-      left: 12px;
-      right: 12px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -89,23 +108,25 @@
     }
 
     .pill {
-      background: var(--cream);
-      border: 3px solid var(--ink);
+      background: rgba(28, 25, 48, 0.88);
+      border: 2px solid var(--panel-border);
       border-radius: 14px;
       padding: 6px 12px;
-      font-weight: 900;
+      font-weight: 700;
       font-size: 14px;
-      box-shadow: 3px 3px 0 var(--ink);
+      color: var(--text-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
       display: flex;
       align-items: center;
       gap: 6px;
+      backdrop-filter: blur(4px);
     }
 
     .hp-wrap {
-      width: 150px;
+      width: 145px;
       height: 16px;
-      background: #332c4d;
-      border: 2px solid var(--ink);
+      background: #0b0914;
+      border: 2px solid #4c437d;
       border-radius: 99px;
       overflow: hidden;
       position: relative;
@@ -114,7 +135,7 @@
     #hpBarFill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff3b5c, #ff6b35);
+      background: linear-gradient(90deg, #ff3355, #ff6b35);
       transition: width 0.12s ease-out;
     }
 
@@ -126,69 +147,72 @@
       justify-content: center;
       font-size: 11px;
       color: #fff;
-      text-shadow: 1px 1px 0 #000;
-      font-weight: 900;
+      text-shadow: 1px 1px 2px #000;
+      font-weight: 700;
     }
 
     .hud-btn {
       pointer-events: auto;
       cursor: pointer;
-      background: var(--yellow);
-      border: 3px solid var(--ink);
+      background: rgba(28, 25, 48, 0.92);
+      color: var(--text-light);
+      border: 2px solid var(--panel-border);
       border-radius: 12px;
       padding: 6px 10px;
-      font-weight: 900;
-      font-size: 14px;
-      box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.08s;
+      font-size: 15px;
+      font-family: var(--font-ui);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.08s, border-color 0.15s;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--yellow);
     }
 
     .hud-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--ink);
+      transform: scale(0.94);
     }
 
-    /* Boss HUD */
+    /* ==================== BOSS HUD ==================== */
     #bossHud {
       position: absolute;
       top: 74px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(520px, 90vw);
+      width: min(540px, 90vw);
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
     .boss-title {
-      background: var(--red);
-      color: #fff;
-      border: 3px solid var(--ink);
+      font-family: var(--font-title);
+      letter-spacing: 2px;
+      font-size: 20px;
+      color: var(--yellow);
+      background: linear-gradient(90deg, #b91c1c, #ff3355);
+      border: 2px solid var(--yellow);
       border-radius: 10px;
-      padding: 3px 12px;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: 0.5px;
-      box-shadow: 3px 3px 0 var(--ink);
-      text-transform: uppercase;
+      padding: 2px 16px;
+      box-shadow: 0 0 18px rgba(255, 51, 85, 0.65);
     }
 
     .boss-bar-wrap {
       width: 100%;
       height: 22px;
-      background: #2b1a2f;
-      border: 3px solid var(--ink);
+      background: #140914;
+      border: 2px solid var(--yellow);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 4px 4px 0 var(--ink);
+      box-shadow: 0 0 20px rgba(255, 51, 85, 0.5);
       position: relative;
     }
 
     #bossBarFill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff3b5c, #ff9f1c);
+      background: linear-gradient(90deg, #ff3355, #ff9f1c, #ffd43b);
       transition: width 0.1s linear;
     }
 
@@ -199,27 +223,28 @@
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-weight: 900;
+      font-weight: 700;
       font-size: 12px;
-      text-shadow: 1px 1px 0 #000;
+      text-shadow: 1px 1px 2px #000;
     }
 
-    /* Boss Warning Banner */
+    /* ==================== BOSS BANNER ==================== */
     #bossBanner {
       position: fixed;
-      top: 50%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.8);
-      background: var(--red);
+      font-family: var(--font-title);
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #d90429, #ff3355);
       color: var(--yellow);
-      border: 5px solid var(--ink);
+      border: 4px solid var(--yellow);
       border-radius: 18px;
-      padding: 16px 26px;
-      font-size: clamp(18px, 3.5vw, 32px);
-      font-weight: 900;
+      padding: 14px 28px;
+      font-size: clamp(24px, 4.5vw, 44px);
       text-align: center;
-      box-shadow: 8px 8px 0 var(--ink);
-      z-index: 30;
+      box-shadow: 0 0 40px rgba(255, 51, 85, 0.85);
+      z-index: 35;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s, transform 0.25s;
@@ -229,20 +254,20 @@
     #bossBanner.show {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
-      animation: pulseWarn 0.45s infinite alternate;
+      animation: pulseWarn 0.4s infinite alternate;
     }
 
     @keyframes pulseWarn {
       from { transform: translate(-50%, -50%) scale(1); }
-      to { transform: translate(-50%, -50%) scale(1.05); }
+      to { transform: translate(-50%, -50%) scale(1.06); }
     }
 
-    /* Overlays / Modals */
+    /* ==================== OVERLAYS & PANELS ==================== */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(22, 20, 38, 0.82);
-      backdrop-filter: blur(4px);
+      background: rgba(11, 9, 20, 0.82);
+      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -256,46 +281,79 @@
     }
 
     .panel {
-      background: var(--cream);
-      border: 5px solid var(--ink);
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
       border-radius: 24px;
-      box-shadow: 10px 10px 0 var(--ink);
-      width: min(640px, 100%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      width: min(650px, 100%);
       max-height: 92vh;
       overflow-y: auto;
-      padding: 24px;
+      padding: 26px;
       text-align: center;
     }
 
     .game-title {
       margin: 0;
-      font-size: clamp(26px, 5vw, 44px);
-      line-height: 1.05;
-      font-weight: 900;
-      color: var(--orange);
-      text-shadow: 3px 3px 0 var(--ink);
-      -webkit-text-stroke: 1.5px var(--ink);
-      letter-spacing: 0.5px;
+      font-family: var(--font-title);
+      font-size: clamp(36px, 6.5vw, 60px);
+      line-height: 1.02;
+      letter-spacing: 2.5px;
+      color: var(--yellow);
+      text-shadow: 0 4px 0 #b91c1c, 0 0 26px rgba(255, 107, 53, 0.65);
     }
 
     .subtitle {
       margin: 10px 0 18px;
       font-size: 16px;
-      font-weight: 700;
-      color: #3f3859;
+      font-weight: 500;
+      color: var(--text-muted);
     }
+
+    /* Indicador discreto de status dos assets */
+    .asset-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(11, 9, 20, 0.55);
+      border: 1px solid var(--panel-border);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .asset-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.fallback { background: var(--orange); }
 
     .btn-primary {
       cursor: pointer;
-      background: linear-gradient(180deg, #38ef7d, #2ee59d);
-      color: var(--ink);
-      border: 4px solid var(--ink);
+      font-family: var(--font-title);
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #38ef7d, #10b981);
+      color: #071911;
+      border: 3px solid #a7f3d0;
       border-radius: 16px;
-      padding: 14px 36px;
-      font-size: 22px;
-      font-weight: 900;
-      box-shadow: 5px 5px 0 var(--ink);
-      transition: transform 0.08s;
+      padding: 12px 42px;
+      font-size: 28px;
+      box-shadow: 0 6px 0 #047857, 0 0 24px rgba(46, 229, 157, 0.45);
+      transition: transform 0.08s, filter 0.12s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -303,42 +361,45 @@
     }
 
     .btn-primary:hover {
-      filter: brightness(1.05);
+      filter: brightness(1.08);
     }
 
     .btn-primary:active {
-      transform: translate(3px, 3px);
-      box-shadow: 2px 2px 0 var(--ink);
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #047857;
     }
 
     .btn-secondary {
       cursor: pointer;
-      background: var(--yellow);
-      color: var(--ink);
-      border: 3px solid var(--ink);
+      font-family: var(--font-ui);
+      background: #2a2547;
+      color: var(--text-light);
+      border: 2px solid #4f4685;
       border-radius: 14px;
       padding: 10px 18px;
-      font-size: 15px;
-      font-weight: 900;
-      box-shadow: 4px 4px 0 var(--ink);
-      transition: transform 0.08s;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.08s, border-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--yellow);
     }
 
     .btn-secondary:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--ink);
+      transform: scale(0.97);
     }
 
-    /* Zoeira Customization Box */
+    /* Painel Expansível de Personalização */
     .zoeira-toggle {
       margin-top: 16px;
       width: 100%;
     }
 
     #zoeiraPanel {
-      margin-top: 14px;
-      background: #fff;
-      border: 3px solid var(--ink);
+      margin-top: 12px;
+      background: rgba(11, 9, 20, 0.6);
+      border: 2px solid var(--panel-border);
       border-radius: 16px;
       padding: 14px;
       text-align: left;
@@ -355,81 +416,61 @@
 
     .field label {
       display: block;
-      font-weight: 900;
+      font-weight: 700;
       font-size: 13px;
       margin-bottom: 5px;
-      color: var(--ink);
+      color: var(--yellow);
     }
 
     .field input[type="file"],
     .field textarea {
       width: 100%;
-      border: 2px solid var(--ink);
+      border: 2px solid var(--panel-border);
       border-radius: 10px;
       padding: 8px;
-      font-family: inherit;
+      font-family: var(--font-ui);
       font-size: 13px;
-      background: #faf7ff;
+      background: #141124;
+      color: var(--text-light);
     }
 
     .field textarea {
       resize: vertical;
-      min-height: 60px;
-    }
-
-    .preview-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 6px;
-    }
-
-    #facePreview {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 3px solid var(--ink);
-      object-fit: cover;
-      background: var(--yellow);
-      display: none;
+      min-height: 58px;
     }
 
     .hint {
       font-size: 12px;
-      color: #5b5475;
+      color: var(--text-muted);
       margin-top: 4px;
     }
 
     /* Level Up Cards */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-top: 16px;
     }
 
     .upgrade-card {
       cursor: pointer;
-      background: #fff;
-      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #272245, #1b1732);
+      border: 2px solid #52478c;
       border-radius: 18px;
-      padding: 14px 12px;
-      box-shadow: 5px 5px 0 var(--ink);
+      padding: 16px 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      transition: transform 0.1s, background 0.1s;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
 
     .upgrade-card:hover {
-      transform: translateY(-4px);
-      background: #fff4cc;
-    }
-
-    .upgrade-card:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--ink);
+      transform: translateY(-5px);
+      border-color: var(--yellow);
+      box-shadow: 0 12px 28px rgba(255, 212, 59, 0.22);
     }
 
     .card-icon {
@@ -438,28 +479,27 @@
     }
 
     .card-title {
-      font-weight: 900;
+      font-weight: 700;
       font-size: 16px;
-      color: var(--ink);
+      color: var(--text-light);
     }
 
     .card-lvl {
       background: var(--purple);
       color: #fff;
-      border: 2px solid var(--ink);
       border-radius: 99px;
       padding: 2px 10px;
       font-size: 11px;
-      font-weight: 900;
+      font-weight: 700;
     }
 
     .card-desc {
       font-size: 13px;
-      color: #463f61;
-      line-height: 1.3;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
-    /* Stats Grid */
+    /* Stats & Taunt */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -468,36 +508,37 @@
     }
 
     .stat-box {
-      background: #fff;
-      border: 3px solid var(--ink);
+      background: rgba(11, 9, 20, 0.55);
+      border: 2px solid var(--panel-border);
       border-radius: 14px;
       padding: 10px;
-      box-shadow: 3px 3px 0 var(--ink);
     }
 
     .stat-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #655e82;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .stat-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--ink);
+      font-family: var(--font-title);
+      letter-spacing: 1px;
+      font-size: 26px;
+      color: var(--yellow);
       margin-top: 2px;
     }
 
     .taunt-box {
-      background: var(--yellow);
-      border: 3px solid var(--ink);
+      background: rgba(255, 212, 59, 0.14);
+      border: 2px solid var(--yellow);
       border-radius: 14px;
       padding: 10px 14px;
-      font-weight: 900;
-      font-size: 16px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--yellow);
       margin: 12px 0;
-      box-shadow: 3px 3px 0 var(--ink);
     }
 
     .btn-row {
@@ -505,27 +546,20 @@
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .controls-info {
-      margin-top: 14px;
+      margin-top: 16px;
       font-size: 13px;
-      color: #5b5475;
-      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
     @media (max-width: 600px) {
-      .pill {
-        font-size: 12px;
-        padding: 4px 8px;
-      }
-      .hp-wrap {
-        width: 110px;
-      }
-      .panel {
-        padding: 16px;
-      }
+      .pill { font-size: 12px; padding: 4px 8px; }
+      .hp-wrap { width: 105px; }
+      .panel { padding: 18px; }
     }
   </style>
 </head>
@@ -547,7 +581,7 @@
             <div class="hp-text" id="hpText">100/100</div>
           </div>
         </div>
-        <div class="pill">⭐ Nível <span id="lvlText">1</span></div>
+        <div class="pill">⭐ Nv. <span id="lvlText">1</span></div>
         <div class="pill">💀 <span id="killsText">0</span></div>
       </div>
 
@@ -561,54 +595,61 @@
 
     <!-- Barra de HP do Mega Figue -->
     <div id="bossHud">
-      <div class="boss-title" id="bossNameTag">👹 MEGA FIGUE — CHEFÃO FINAL</div>
+      <div class="boss-title">👹 MEGA FIGUE — CHEFÃO FINAL</div>
       <div class="boss-bar-wrap">
         <div id="bossBarFill"></div>
-        <div id="bossHpText">1000 / 1000</div>
+        <div id="bossHpText">1200 / 1200</div>
       </div>
     </div>
   </div>
 
-  <!-- Aviso de Chegada do Boss -->
-  <div id="bossBanner">⚠️ MODO KILL ATIVADO: O MEGA FIGUE CHEGOU! ⚠️</div>
+  <!-- Alerta Dramático do Boss -->
+  <div id="bossBanner">⚠️ O MEGA FIGUE CHEGOU! ⚠️</div>
 
   <!-- Tela Inicial -->
   <div id="startOverlay" class="overlay">
     <div class="panel">
       <h1 class="game-title">RUN THE FIGUE<br />AND KILL THE FIGUE</h1>
-      <p class="subtitle">Fuja dos Mini-Figues. Sobreviva. Derrote o Mega Figue.</p>
+      <p class="subtitle">Fuja das hordas de Mini-Figues, evolua suas armas e derrote o Mega Figue!</p>
 
-      <button id="playBtn" class="btn-primary">▶ JOGAR AGORA</button>
+      <!-- Status discreto dos assets -->
+      <div class="asset-status" id="assetStatusBox">
+        <span class="asset-dot"><span class="dot" id="dotMini"></span> <span id="lblMini">os_figue.png: carregando...</span></span>
+        <span>•</span>
+        <span class="asset-dot"><span class="dot" id="dotBoss"></span> <span id="lblBoss">O_Boss.png: carregando...</span></span>
+      </div>
+
+      <div>
+        <button id="playBtn" class="btn-primary">▶ JOGAR AGORA</button>
+      </div>
 
       <button id="toggleZoeiraBtn" class="btn-secondary zoeira-toggle">
-        🤪 Personalizar o Figue (Modo Zoeira) ▼
+        🎭 Personalizar / Testar Outras Fotos e Frases ▼
       </button>
 
       <div id="zoeiraPanel">
         <div class="field">
-          <label for="faceInput">📸 Foto do rosto do Figue (opcional):</label>
-          <input type="file" id="faceInput" accept="image/*" />
-          <div class="preview-row">
-            <img id="facePreview" alt="Prévia do Figue" />
-            <span class="hint" id="faceStatus">Sem foto: usando rosto cartoon caricato!</span>
-          </div>
+          <label for="miniFaceInput">📸 Testar outra foto para Mini-Figues (temporário):</label>
+          <input type="file" id="miniFaceInput" accept="image/*" />
         </div>
-
         <div class="field">
-          <label for="phrasesInput">💬 Frases do Figue (separadas por vírgula):</label>
-          <textarea id="phrasesInput">Já tô indo!, Confia!, É rapidinho!, Culpa do lag!, Depois eu faço!, Tô chegando!, Calma calabreso!, Foi sem querer!</textarea>
+          <label for="bossFaceInput">👹 Testar outra foto para o Mega Figue (temporário):</label>
+          <input type="file" id="bossFaceInput" accept="image/*" />
         </div>
-
         <div class="field">
-          <label for="audioInput">🔊 Áudio curto do Figue (MP3/WAV/OGG, opcional):</label>
+          <label for="phrasesInput">💬 Frases dos Balões de Ataque (separadas por vírgula):</label>
+          <textarea id="phrasesInput"></textarea>
+        </div>
+        <div class="field">
+          <label for="audioInput">🔊 Testar áudio curto do Figue (MP3/WAV/OGG):</label>
           <input type="file" id="audioInput" accept="audio/*" />
-          <div class="hint" id="audioStatus">Sem áudio: usando efeitos retrô sintetizados!</div>
+          <div class="hint" id="audioStatus">Usando efeitos retrô sintetizados (ou CONFIG.audioFigue).</div>
         </div>
       </div>
 
       <div class="controls-info">
-        💻 PC: <b>WASD</b> ou <b>Setas</b> para correr • 📱 Celular: <b>Arraste na tela</b> (Joystick virtual)<br />
-        Ataques são automáticos! Sobreviva <b>60s</b> ou chegue ao <b>Nível 6</b> para o Mega Figue!
+        💻 PC: <b>WASD</b> ou <b>Setas</b> • 📱 Celular: <b>Arraste na tela</b> (Joystick virtual)<br />
+        Ataques são automáticos! Sobreviva <b id="bossTimeHint">60s</b> para enfrentar o Mega Figue!
       </div>
     </div>
   </div>
@@ -616,8 +657,8 @@
   <!-- Tela de Level Up -->
   <div id="levelUpOverlay" class="overlay hidden">
     <div class="panel">
-      <h2 class="game-title" style="font-size: 32px; color: var(--purple);">⬆️ SUBIU DE NÍVEL!</h2>
-      <p class="subtitle" style="margin-bottom: 6px;">Escolha uma melhoria para encarar os Figues:</p>
+      <h2 class="game-title" style="font-size: 40px; color: var(--blue);">⬆️ SUBIU DE NÍVEL!</h2>
+      <p class="subtitle" style="margin-bottom: 6px;">Escolha uma melhoria para detonar os Figues:</p>
       <div class="cards-grid" id="upgradeCards"></div>
     </div>
   </div>
@@ -625,8 +666,8 @@
   <!-- Tela de Pausa -->
   <div id="pauseOverlay" class="overlay hidden">
     <div class="panel" style="max-width: 420px;">
-      <h2 class="game-title" style="font-size: 34px; color: var(--blue);">⏸️ JOGO PAUSADO</h2>
-      <p class="subtitle">Respira fundo, os Mini-Figues estão esperando...</p>
+      <h2 class="game-title" style="font-size: 42px; color: var(--blue);">⏸️ PAUSADO</h2>
+      <p class="subtitle">Respira fundo, os Mini-Figues estão te esperando...</p>
       <div class="btn-row">
         <button id="resumeBtn" class="btn-primary">▶ CONTINUAR</button>
         <button id="restartFromPauseBtn" class="btn-secondary">🔄 Reiniciar</button>
@@ -668,7 +709,9 @@
   <div id="victoryOverlay" class="overlay hidden">
     <div class="panel">
       <h2 class="game-title" style="color: var(--green);">🏆 MEGA FIGUE DERROTADO!</h2>
-      <div class="taunt-box" style="background: #d8ffea;">🎉 PAZ RESTAURADA NA ARENA! O FIGUE FOI DE BASE! 🎉</div>
+      <div class="taunt-box" style="border-color: var(--green); color: var(--green); background: rgba(46,229,157,0.12);">
+        🎉 PAZ RESTAURADA NA ARENA! VOCÊ ZEROU A ZOEIRA! 🎉
+      </div>
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-label">Tempo Total</div>
@@ -695,108 +738,189 @@
   </div>
 
   <script>
+    // =========================================================================
+    // ⚙️ CONFIGURAÇÃO PRINCIPAL DO JOGO (EDITE AQUI FACILMENTE!)
+    // =========================================================================
+    const CONFIG = {
+      // Caminhos exatos (atenção a maiúsculas/minúsculas no GitHub Pages Linux!)
+      miniFigueImg: './assets/os_figue.png',
+      bossFigueImg: './assets/O_Boss.png',
+
+      // Opcional: coloque './assets/audio.mp3' se adicionar um áudio na pasta assets
+      audioFigue: '',
+
+      // Tempo em segundos até o Mega Figue entrar na arena
+      bossSpawnTime: 60,
+
+      // Frases disparadas pelos Balões de Frases (explodem em área!)
+      frasesAtaque: [
+        'Já tô indo!',
+        'Confia!',
+        'É rapidinho!',
+        'Culpa do lag!',
+        'Depois eu faço!',
+        'Tô chegando!',
+        'Calma calabreso!',
+        'Foi sem querer!'
+      ],
+
+      // Frases que o Mega Figue grita ao entrar e ao atacar
+      frasesBoss: [
+        'AGORA VOCÊ NÃO ESCAPA!',
+        'EU AVISEI QUE TAVA CHEGANDO!',
+        'SEGURA ESSA INVESTIDA!',
+        'CHAMANDO OS MINI-FIGUES!',
+        'CADÊ O MEU CAFÉ?!'
+      ],
+
+      // Frases provocativas de Game Over conforme o tempo sobrevivido
+      frasesGameOver: {
+        curto: 'Durou menos que café frio! O Figue nem suou!',
+        medio: 'Já cansou? Os Mini-Figues estavam só aquecendo!',
+        quase: 'Quase encarou o chefão... faltou fôlego!',
+        longo: 'Cercado por Figues! Mas lutou com muita honra!'
+      }
+    };
+
     (() => {
-      // =========================================================
-      // CONFIGURAÇÕES GERAIS E CONSTANTES
-      // =========================================================
-      const ARENA_SIZE = 2400;
-      const BOSS_TRIGGER_TIME = 60; // segundos
-      const BOSS_TRIGGER_LEVEL = 6;
-      const STORAGE_KEY_BEST_TIME = "run_the_figue_best_time_v1";
+      const ARENA_SIZE = 2600;
+      const STORAGE_KEY_BEST_TIME = 'run_the_figue_best_time_v2';
 
-      const canvas = document.getElementById("gameCanvas");
-      const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
 
-      // Elementos de UI
-      const hud = document.getElementById("hud");
-      const xpBarFill = document.getElementById("xpBarFill");
-      const hpBarFill = document.getElementById("hpBarFill");
-      const hpText = document.getElementById("hpText");
-      const lvlText = document.getElementById("lvlText");
-      const killsText = document.getElementById("killsText");
-      const timeText = document.getElementById("timeText");
-      const bossCountdownPill = document.getElementById("bossCountdownPill");
-      const bossTimerText = document.getElementById("bossTimerText");
-      const bossHud = document.getElementById("bossHud");
-      const bossBarFill = document.getElementById("bossBarFill");
-      const bossHpText = document.getElementById("bossHpText");
-      const bossBanner = document.getElementById("bossBanner");
+      // Referências de UI
+      const hud = document.getElementById('hud');
+      const xpBarFill = document.getElementById('xpBarFill');
+      const hpBarFill = document.getElementById('hpBarFill');
+      const hpText = document.getElementById('hpText');
+      const lvlText = document.getElementById('lvlText');
+      const killsText = document.getElementById('killsText');
+      const timeText = document.getElementById('timeText');
+      const bossCountdownPill = document.getElementById('bossCountdownPill');
+      const bossTimerText = document.getElementById('bossTimerText');
+      const bossHud = document.getElementById('bossHud');
+      const bossBarFill = document.getElementById('bossBarFill');
+      const bossHpText = document.getElementById('bossHpText');
+      const bossBanner = document.getElementById('bossBanner');
 
-      const startOverlay = document.getElementById("startOverlay");
-      const levelUpOverlay = document.getElementById("levelUpOverlay");
-      const pauseOverlay = document.getElementById("pauseOverlay");
-      const gameOverOverlay = document.getElementById("gameOverOverlay");
-      const victoryOverlay = document.getElementById("victoryOverlay");
-      const upgradeCardsEl = document.getElementById("upgradeCards");
+      const startOverlay = document.getElementById('startOverlay');
+      const levelUpOverlay = document.getElementById('levelUpOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const victoryOverlay = document.getElementById('victoryOverlay');
+      const upgradeCardsEl = document.getElementById('upgradeCards');
 
-      // =========================================================
-      // PERSONALIZAÇÃO (MODO ZOEIRA)
-      // =========================================================
-      let customFaceImg = null;
-      let customAudioBuffer = null;
-      let customPhrases = [
-        "Já tô indo!", "Confia!", "É rapidinho!", "Culpa do lag!",
-        "Depois eu faço!", "Tô chegando!", "Calma calabreso!", "Foi sem querer!"
-      ];
+      document.getElementById('bossTimeHint').textContent = `${CONFIG.bossSpawnTime}s`;
+      document.getElementById('phrasesInput').value = CONFIG.frasesAtaque.join(', ');
 
-      document.getElementById("toggleZoeiraBtn").addEventListener("click", () => {
-        const panel = document.getElementById("zoeiraPanel");
-        panel.classList.toggle("open");
-      });
+      // =======================================================================
+      // 🖼️ PRÉ-CARREGAMENTO DE ASSETS COM FALLBACK GRACIOSO
+      // =======================================================================
+      const assets = {
+        miniImg: null,
+        miniReady: false,
+        bossImg: null,
+        bossReady: false
+      };
 
-      document.getElementById("faceInput").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            customFaceImg = img;
-            const prev = document.getElementById("facePreview");
-            prev.src = ev.target.result;
-            prev.style.display = "block";
-            document.getElementById("faceStatus").textContent = "Foto carregada! Os Figues vão usar esse rosto.";
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("audioInput").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          initAudio();
-          const arrayBuf = await file.arrayBuffer();
-          customAudioBuffer = await audioCtx.decodeAudioData(arrayBuf);
-          document.getElementById("audioStatus").textContent = "Áudio carregado com sucesso!";
-        } catch (err) {
-          document.getElementById("audioStatus").textContent = "Não foi possível decodificar este áudio.";
-        }
-      });
-
-      function parseCustomPhrases() {
-        const raw = document.getElementById("phrasesInput").value;
-        const list = raw.split(",").map(s => s.trim()).filter(Boolean);
-        if (list.length > 0) customPhrases = list;
+      function updateAssetStatusUI(which, loaded, labelText) {
+        const dot = document.getElementById(which === 'mini' ? 'dotMini' : 'dotBoss');
+        const lbl = document.getElementById(which === 'mini' ? 'lblMini' : 'lblBoss');
+        dot.classList.remove('ok', 'fallback');
+        dot.classList.add(loaded ? 'ok' : 'fallback');
+        lbl.textContent = labelText;
       }
 
-      // =========================================================
-      // SISTEMA DE ÁUDIO (WEB AUDIO API SINTETIZADO + CUSTOM)
-      // =========================================================
+      function preloadAssetImage(src, key, fileLabel) {
+        const img = new Image();
+        img.onload = () => {
+          assets[key + 'Img'] = img;
+          assets[key + 'Ready'] = true;
+          updateAssetStatusUI(key, true, `${fileLabel}: carregada`);
+        };
+        img.onerror = () => {
+          assets[key + 'Img'] = null;
+          assets[key + 'Ready'] = false;
+          updateAssetStatusUI(key, false, `${fileLabel}: visual padrão`);
+        };
+        img.src = src;
+      }
+
+      preloadAssetImage(CONFIG.miniFigueImg, 'mini', 'os_figue.png');
+      preloadAssetImage(CONFIG.bossFigueImg, 'boss', 'O_Boss.png');
+
+      // Personalização temporária no menu
+      let activePhrases = [...CONFIG.frasesAtaque];
+
+      document.getElementById('toggleZoeiraBtn').addEventListener('click', () => {
+        document.getElementById('zoeiraPanel').classList.toggle('open');
+      });
+
+      function bindTempImageUpload(inputId, key, labelPrefix) {
+        document.getElementById(inputId).addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              assets[key + 'Img'] = img;
+              assets[key + 'Ready'] = true;
+              updateAssetStatusUI(key, true, `${labelPrefix}: foto customizada`);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      bindTempImageUpload('miniFaceInput', 'mini', 'Mini-Figue');
+      bindTempImageUpload('bossFaceInput', 'boss', 'Mega Figue');
+
+      function syncPhrasesFromInput() {
+        const raw = document.getElementById('phrasesInput').value;
+        const parsed = raw.split(',').map(s => s.trim()).filter(Boolean);
+        activePhrases = parsed.length > 0 ? parsed : [...CONFIG.frasesAtaque];
+      }
+
+      // =======================================================================
+      // 🔊 SISTEMA DE ÁUDIO (WEB AUDIO API + ÁUDIO CUSTOMIZADO)
+      // =======================================================================
       let audioCtx = null;
       let isMuted = false;
+      let customAudioBuffer = null;
       let lastCustomSoundTime = 0;
 
       function initAudio() {
         if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) audioCtx = new AudioContextClass();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
+        if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume();
         }
+        if (CONFIG.audioFigue && !customAudioBuffer && audioCtx) {
+          fetch(CONFIG.audioFigue)
+            .then(r => r.ok ? r.arrayBuffer() : null)
+            .then(buf => buf ? audioCtx.decodeAudioData(buf) : null)
+            .then(decoded => { if (decoded) customAudioBuffer = decoded; })
+            .catch(() => {});
+        }
       }
+
+      document.getElementById('audioInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          initAudio();
+          const buf = await file.arrayBuffer();
+          customAudioBuffer = await audioCtx.decodeAudioData(buf);
+          document.getElementById('audioStatus').textContent = 'Áudio customizado carregado com sucesso!';
+        } catch {
+          document.getElementById('audioStatus').textContent = 'Não foi possível ler este arquivo de áudio.';
+        }
+      });
 
       function playTone(freq, type, duration, vol = 0.12, slideTo = null) {
         if (isMuted || !audioCtx) return;
@@ -805,9 +929,7 @@
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
-        }
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + duration);
         gain.gain.setValueAtTime(vol, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
@@ -816,7 +938,7 @@
         osc.stop(now + duration);
       }
 
-      function playCustomAudio(cooldown = 0.55) {
+      function playCustomAudio(cooldown = 0.75) {
         if (isMuted || !audioCtx || !customAudioBuffer) return false;
         const now = performance.now() / 1000;
         if (now - lastCustomSoundTime < cooldown) return false;
@@ -832,50 +954,28 @@
       }
 
       const SFX = {
-        slap() {
-          playTone(260, "triangle", 0.08, 0.14, 90);
-        },
-        hit() {
-          if (!playCustomAudio(0.8)) {
-            playTone(180 + Math.random() * 80, "square", 0.06, 0.07, 90);
-          }
-        },
-        xp() {
-          playTone(620 + Math.random() * 140, "sine", 0.07, 0.08, 920);
-        },
-        heal() {
-          playTone(440, "sine", 0.12, 0.12, 660);
-          setTimeout(() => playTone(660, "sine", 0.14, 0.12, 880), 80);
-        },
-        hurt() {
-          playTone(140, "sawtooth", 0.18, 0.18, 55);
-        },
-        levelUp() {
-          [523, 659, 784, 1046].forEach((f, i) => {
-            setTimeout(() => playTone(f, "triangle", 0.14, 0.15), i * 75);
-          });
-        },
-        bossAlarm() {
+        slap: () => playTone(280, 'triangle', 0.08, 0.13, 95),
+        boom: () => playTone(160, 'sawtooth', 0.16, 0.12, 48),
+        hit: () => { if (!playCustomAudio(0.9)) playTone(200 + Math.random() * 90, 'square', 0.055, 0.06, 90); },
+        xp: () => playTone(640 + Math.random() * 140, 'sine', 0.065, 0.075, 960),
+        heal: () => { playTone(440, 'sine', 0.11, 0.11, 660); setTimeout(() => playTone(660, 'sine', 0.13, 0.11, 880), 80); },
+        hurt: () => playTone(135, 'sawtooth', 0.18, 0.16, 52),
+        levelUp: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.14, 0.14), i * 70)),
+        bossAlarm: () => {
           playCustomAudio(0.1);
-          [220, 180, 220, 180].forEach((f, i) => {
-            setTimeout(() => playTone(f, "sawtooth", 0.22, 0.16, f * 0.7), i * 240);
-          });
+          [240, 175, 240, 175].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.22, 0.15, f * 0.7), i * 220));
         },
-        victory() {
-          [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
-            setTimeout(() => playTone(f, "triangle", 0.18, 0.16), i * 110);
-          });
-        }
+        victory: () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.18, 0.15), i * 105))
       };
 
-      document.getElementById("muteBtn").addEventListener("click", () => {
+      document.getElementById('muteBtn').addEventListener('click', () => {
         isMuted = !isMuted;
-        document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+        document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
       });
 
-      // =========================================================
-      // REDIMENSIONAMENTO DO CANVAS
-      // =========================================================
+      // =======================================================================
+      // 📐 CANVAS RESPONSIVO
+      // =======================================================================
       let viewW = window.innerWidth;
       let viewH = window.innerHeight;
 
@@ -887,24 +987,24 @@
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // =========================================================
-      // CONTROLES (TECLADO + JOYSTICK VIRTUAL TOUCH)
-      // =========================================================
+      // =======================================================================
+      // 🎮 CONTROLES (TECLADO + JOYSTICK TOUCH)
+      // =======================================================================
       const keys = {};
-      window.addEventListener("keydown", (e) => {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", " "].includes(e.key)) {
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) {
           e.preventDefault();
         }
         keys[e.key.toLowerCase()] = true;
-        if (e.key === "Escape" && (gameState === "playing" || gameState === "paused")) {
+        if (e.key === 'Escape' && (gameState === 'playing' || gameState === 'paused')) {
           togglePause();
         }
       }, { passive: false });
 
-      window.addEventListener("keyup", (e) => {
+      window.addEventListener('keyup', (e) => {
         keys[e.key.toLowerCase()] = false;
       });
 
@@ -920,8 +1020,8 @@
         maxRadius: 56
       };
 
-      canvas.addEventListener("touchstart", (e) => {
-        if (gameState !== "playing") return;
+      canvas.addEventListener('touchstart', (e) => {
+        if (gameState !== 'playing') return;
         for (const t of e.changedTouches) {
           if (!joystick.active) {
             joystick.active = true;
@@ -936,7 +1036,7 @@
         }
       }, { passive: true });
 
-      canvas.addEventListener("touchmove", (e) => {
+      canvas.addEventListener('touchmove', (e) => {
         if (!joystick.active) return;
         for (const t of e.changedTouches) {
           if (t.identifier === joystick.touchId) {
@@ -944,9 +1044,9 @@
             const vy = t.clientY - joystick.originY;
             const dist = Math.hypot(vx, vy);
             const clamped = Math.min(dist, joystick.maxRadius);
-            const angle = Math.atan2(vy, vx);
-            joystick.currX = joystick.originX + Math.cos(angle) * clamped;
-            joystick.currY = joystick.originY + Math.sin(angle) * clamped;
+            const ang = Math.atan2(vy, vx);
+            joystick.currX = joystick.originX + Math.cos(ang) * clamped;
+            joystick.currY = joystick.originY + Math.sin(ang) * clamped;
             if (dist > 6) {
               joystick.dx = (vx / dist) * (clamped / joystick.maxRadius);
               joystick.dy = (vy / dist) * (clamped / joystick.maxRadius);
@@ -969,13 +1069,13 @@
           }
         }
       }
-      canvas.addEventListener("touchend", endTouch, { passive: true });
-      canvas.addEventListener("touchcancel", endTouch, { passive: true });
+      canvas.addEventListener('touchend', endTouch, { passive: true });
+      canvas.addEventListener('touchcancel', endTouch, { passive: true });
 
-      // =========================================================
-      // ESTADO DO JOGO
-      // =========================================================
-      let gameState = "menu"; // menu | playing | levelup | paused | gameover | victory
+      // =======================================================================
+      // 🕹️ ESTADO DO JOGO
+      // =======================================================================
+      let gameState = 'menu'; // menu | playing | levelup | paused | gameover | victory
       let elapsedTime = 0;
       let kills = 0;
       let bossSpawned = false;
@@ -990,28 +1090,13 @@
       let player = null;
       let enemies = [];
       let projectiles = [];
+      let explosions = [];
       let gems = [];
       let pickups = [];
       let particles = [];
       let floatingTexts = [];
       let shockwaves = [];
       let confetti = [];
-      let decorProps = [];
-
-      // Decorações fixas da arena (escritório caótico / grama arcade)
-      function generateArenaDecor() {
-        decorProps = [];
-        const icons = ["☕", "💻", "🪑", "📄", "🌿", "🩴", "📎"];
-        for (let i = 0; i < 65; i++) {
-          decorProps.push({
-            x: 120 + Math.random() * (ARENA_SIZE - 240),
-            y: 120 + Math.random() * (ARENA_SIZE - 240),
-            icon: icons[Math.floor(Math.random() * icons.length)],
-            size: 20 + Math.random() * 14,
-            rot: (Math.random() - 0.5) * 0.5
-          });
-        }
-      }
 
       function createPlayer() {
         return {
@@ -1020,33 +1105,29 @@
           radius: 22,
           hp: 100,
           maxHp: 100,
-          speed: 235,
+          speed: 240,
           xp: 0,
-          xpToNext: 25,
+          xpToNext: 24,
           level: 1,
-          magnetRadius: 95,
+          magnetRadius: 100,
           invulnTimer: 0,
           walkAnim: 0,
           facing: 1,
-          // Armas
           weapons: {
-            chinelo: { level: 1, cooldown: 0.95, timer: 0.2, damage: 24, count: 1, speed: 520 },
-            cafe: { level: 1, count: 2, radius: 82, rotSpeed: 2.6, angle: 0, damage: 16 },
-            frases: { level: 1, cooldown: 2.1, timer: 0.9, damage: 22, speed: 340, size: 1, pierce: 3 }
+            chinelo: { level: 1, cooldown: 0.9, timer: 0.2, damage: 25, count: 1, speed: 540 },
+            cafe: { level: 1, count: 2, radius: 84, rotSpeed: 2.7, angle: 0, damage: 17, knockback: 16 },
+            frases: { level: 1, cooldown: 2.2, timer: 0.9, damage: 28, speed: 340, blastRadius: 85 }
           },
-          upgrades: {
-            tenis: 0,
-            ima: 0,
-            pao: 0
-          }
+          upgrades: { tenis: 0, ima: 0, vida: 0 }
         };
       }
 
       function resetGame() {
-        parseCustomPhrases();
+        syncPhrasesFromInput();
         player = createPlayer();
         enemies = [];
         projectiles = [];
+        explosions = [];
         gems = [];
         pickups = [];
         particles = [];
@@ -1058,231 +1139,226 @@
         bossSpawned = false;
         endlessMode = false;
         shakeTime = 0;
-        spawnTimer = 0.5;
+        spawnTimer = 0.4;
         bannerTimer = 0;
-        bossBanner.classList.remove("show");
-        bossHud.style.display = "none";
-        bossCountdownPill.style.display = "flex";
-        generateArenaDecor();
+        bossBanner.classList.remove('show');
+        bossHud.style.display = 'none';
+        bossCountdownPill.style.display = 'flex';
         camera.x = player.x - viewW / 2;
         camera.y = player.y - viewH / 2;
         updateHud();
       }
 
-      // =========================================================
-      // MELHORIAS (LEVEL UP)
-      // =========================================================
+      // =======================================================================
+      // 🃏 MELHORIAS DE LEVEL UP
+      // =======================================================================
       const UPGRADE_POOL = [
         {
-          id: "chinelo",
-          icon: "🩴",
-          title: "Chinelo Voador",
+          id: 'chinelo',
+          icon: '🩴',
+          title: 'Chinelo Teleguiado',
           getLvl: () => player.weapons.chinelo.level,
-          desc: () => `+1 chinelo ou +dano e dispara mais rápido no Figue mais próximo!`,
+          desc: () => 'Aumenta dano, cadência e adiciona mais chinelos teleguiados!',
           apply: () => {
             const w = player.weapons.chinelo;
             w.level++;
             w.damage += 9;
-            w.cooldown = Math.max(0.32, w.cooldown * 0.88);
+            w.cooldown = Math.max(0.3, w.cooldown * 0.88);
             if (w.level % 2 === 0) w.count++;
           }
         },
         {
-          id: "cafe",
-          icon: "☕",
-          title: "Café Pelando",
+          id: 'cafe',
+          icon: '☕',
+          title: 'Café Orbitante',
           getLvl: () => player.weapons.cafe.level,
-          desc: () => `+1 xícara orbitando, gira mais rápido e queima mais os Figues!`,
+          desc: () => '+1 xícara girando mais rápido com mais dano e empurrão!',
           apply: () => {
             const w = player.weapons.cafe;
             w.level++;
             w.count = Math.min(8, w.count + 1);
             w.damage += 7;
             w.rotSpeed += 0.45;
-            w.radius = Math.min(130, w.radius + 7);
+            w.knockback += 4;
+            w.radius = Math.min(130, w.radius + 6);
           }
         },
         {
-          id: "frases",
-          icon: "💬",
-          title: "Frases do Figue",
+          id: 'frases',
+          icon: '💬',
+          title: 'Balão de Frases',
           getLvl: () => player.weapons.frases.level,
-          desc: () => `Balões maiores, mais dano e atravessam ainda mais Mini-Figues!`,
+          desc: () => 'Explosão em área maior, mais dano e recarga mais rápida!',
           apply: () => {
             const w = player.weapons.frases;
             w.level++;
-            w.damage += 10;
-            w.pierce += 2;
-            w.size += 0.14;
-            w.cooldown = Math.max(0.8, w.cooldown * 0.86);
+            w.damage += 12;
+            w.blastRadius = Math.min(170, w.blastRadius + 18);
+            w.cooldown = Math.max(0.85, w.cooldown * 0.86);
           }
         },
         {
-          id: "tenis",
-          icon: "👟",
-          title: "Tênis Turbinado",
+          id: 'tenis',
+          icon: '👟',
+          title: 'Tênis Turbo',
           getLvl: () => player.upgrades.tenis,
-          desc: () => `+15% velocidade de movimento para dar olé nos Figues.`,
+          desc: () => '+15% de velocidade de movimento para dar olé nos Figues.',
           apply: () => {
             player.upgrades.tenis++;
-            player.speed += 34;
+            player.speed += 35;
           }
         },
         {
-          id: "ima",
-          icon: "🧲",
-          title: "Ímã de Zoeira",
+          id: 'ima',
+          icon: '🧲',
+          title: 'Ímã de XP',
           getLvl: () => player.upgrades.ima,
-          desc: () => `Aumenta bastante o raio de coleta automática das gemas de XP.`,
+          desc: () => 'Puxa gemas de XP brilhantes de muito mais longe.',
           apply: () => {
             player.upgrades.ima++;
-            player.magnetRadius += 55;
+            player.magnetRadius += 60;
           }
         },
         {
-          id: "pao",
-          icon: "🧀",
-          title: "Pão de Queijo Quentinho",
-          getLvl: () => player.upgrades.pao,
-          desc: () => `+25 de Vida Máxima e recupera 40 de HP na hora!`,
+          id: 'vida',
+          icon: '❤️‍🔥',
+          title: 'Vida Máxima + Cura',
+          getLvl: () => player.upgrades.vida,
+          desc: () => '+25 de Vida Máxima e recupera 45 de HP imediatamente!',
           apply: () => {
-            player.upgrades.pao++;
+            player.upgrades.vida++;
             player.maxHp += 25;
-            player.hp = Math.min(player.maxHp, player.hp + 40);
+            player.hp = Math.min(player.maxHp, player.hp + 45);
             SFX.heal();
           }
         }
       ];
 
       function triggerLevelUp() {
-        gameState = "levelup";
+        gameState = 'levelup';
         SFX.levelUp();
-        const shuffled = [...UPGRADE_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
-        upgradeCardsEl.innerHTML = "";
+        const picks = [...UPGRADE_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+        upgradeCardsEl.innerHTML = '';
 
-        shuffled.forEach(upg => {
-          const card = document.createElement("div");
-          card.className = "upgrade-card";
-          const nextLvl = upg.getLvl() + 1;
+        picks.forEach(upg => {
+          const card = document.createElement('div');
+          card.className = 'upgrade-card';
           card.innerHTML = `
             <div class="card-icon">${upg.icon}</div>
             <div class="card-title">${upg.title}</div>
-            <div class="card-lvl">NV. ${nextLvl}</div>
+            <div class="card-lvl">NV. ${upg.getLvl() + 1}</div>
             <div class="card-desc">${upg.desc()}</div>
           `;
-          card.addEventListener("click", () => {
+          card.addEventListener('click', () => {
             upg.apply();
-            levelUpOverlay.classList.add("hidden");
-            gameState = "playing";
+            levelUpOverlay.classList.add('hidden');
+            gameState = 'playing';
             updateHud();
-            checkBossSpawn();
           });
           upgradeCardsEl.appendChild(card);
         });
 
-        levelUpOverlay.classList.remove("hidden");
+        levelUpOverlay.classList.remove('hidden');
       }
 
-      // =========================================================
-      // INIMIGOS (MINI-FIGUES E MEGA FIGUE)
-      // =========================================================
-      function spawnMiniFigue(forcedType = null, nearBoss = null) {
+      // =======================================================================
+      // 👾 INIMIGOS (MINI-FIGUES E MEGA FIGUE)
+      // =======================================================================
+      function spawnMiniFigue(forcedType = null, nearPos = null) {
         let x, y;
-        if (nearBoss) {
+        if (nearPos) {
           const ang = Math.random() * Math.PI * 2;
-          x = clamp(nearBoss.x + Math.cos(ang) * 110, 40, ARENA_SIZE - 40);
-          y = clamp(nearBoss.y + Math.sin(ang) * 110, 40, ARENA_SIZE - 40);
+          x = clamp(nearPos.x + Math.cos(ang) * 110, 40, ARENA_SIZE - 40);
+          y = clamp(nearPos.y + Math.sin(ang) * 110, 40, ARENA_SIZE - 40);
         } else {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = Math.hypot(viewW / 2, viewH / 2) + 80;
-          x = clamp(player.x + Math.cos(angle) * dist, 40, ARENA_SIZE - 40);
-          y = clamp(player.y + Math.sin(angle) * dist, 40, ARENA_SIZE - 40);
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.hypot(viewW / 2, viewH / 2) + 85;
+          x = clamp(player.x + Math.cos(ang) * dist, 40, ARENA_SIZE - 40);
+          y = clamp(player.y + Math.sin(ang) * dist, 40, ARENA_SIZE - 40);
         }
 
-        const difficulty = 1 + elapsedTime * 0.015;
+        const scale = 1 + elapsedTime * 0.016;
         let type = forcedType;
         if (!type) {
           const r = Math.random();
-          if (elapsedTime > 18 && r < 0.22) type = "runner";
-          else if (elapsedTime > 28 && r < 0.38) type = "tank";
-          else type = "normal";
+          if (elapsedTime > 15 && r < 0.24) type = 'runner';
+          else if (elapsedTime > 26 && r < 0.40) type = 'tank';
+          else type = 'normal';
         }
 
-        const configs = {
-          normal: { radius: 22, hp: 36 * difficulty, speed: 95 + Math.min(60, elapsedTime * 0.8), dmg: 10, xp: 8, color: "#ff6b35" },
-          runner: { radius: 17, hp: 22 * difficulty, speed: 155 + Math.min(70, elapsedTime * 0.9), dmg: 8, xp: 10, color: "#ffd43b" },
-          tank:   { radius: 32, hp: 110 * difficulty, speed: 68 + Math.min(35, elapsedTime * 0.4), dmg: 16, xp: 20, color: "#9b5de5" }
-        };
-        const c = configs[type];
+        const cfg = {
+          normal: { radius: 22, hp: 36 * scale, speed: 98 + Math.min(65, elapsedTime * 0.85), dmg: 10, xp: 8, color: '#ff6b35' },
+          runner: { radius: 17, hp: 22 * scale, speed: 158 + Math.min(75, elapsedTime * 0.95), dmg: 8, xp: 10, color: '#ffd43b' },
+          tank:   { radius: 33, hp: 115 * scale, speed: 70 + Math.min(35, elapsedTime * 0.45), dmg: 16, xp: 20, color: '#a855f7' }
+        }[type];
 
         enemies.push({
           id: Math.random(),
           type,
           isBoss: false,
           x, y,
-          radius: c.radius,
-          hp: Math.round(c.hp),
-          maxHp: Math.round(c.hp),
-          speed: c.speed,
-          damage: c.dmg,
-          xpValue: c.xp,
-          color: c.color,
+          radius: cfg.radius,
+          hp: Math.round(cfg.hp),
+          maxHp: Math.round(cfg.hp),
+          speed: cfg.speed,
+          damage: cfg.dmg,
+          xpValue: cfg.xp,
+          color: cfg.color,
           hitFlash: 0,
           cafeCooldown: 0,
           wobble: Math.random() * Math.PI * 2
         });
       }
 
+      function bossShout(boss, customText = null) {
+        const text = customText || CONFIG.frasesBoss[Math.floor(Math.random() * CONFIG.frasesBoss.length)];
+        addFloatingText(boss.x, boss.y - boss.radius - 22, text, '#ffd43b', 18, 1.35);
+      }
+
       function spawnMegaFigue() {
         bossSpawned = true;
         SFX.bossAlarm();
-        addShake(0.5, 10);
+        addShake(0.55, 11);
 
-        bossBanner.classList.add("show");
+        bossBanner.classList.add('show');
         bannerTimer = 3.2;
-        bossHud.style.display = "flex";
-        bossCountdownPill.style.display = "none";
+        bossHud.style.display = 'flex';
+        bossCountdownPill.style.display = 'none';
 
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 420;
-        const bx = clamp(player.x + Math.cos(angle) * dist, 120, ARENA_SIZE - 120);
-        const by = clamp(player.y + Math.sin(angle) * dist, 120, ARENA_SIZE - 120);
+        const ang = Math.random() * Math.PI * 2;
+        const bx = clamp(player.x + Math.cos(ang) * 430, 120, ARENA_SIZE - 120);
+        const by = clamp(player.y + Math.sin(ang) * 430, 120, ARENA_SIZE - 120);
 
-        const bossHp = 1150 + player.level * 120;
-        enemies.push({
-          id: "MEGA_FIGUE",
-          type: "boss",
+        const bossHp = 1250 + player.level * 130;
+        const boss = {
+          id: 'MEGA_FIGUE',
+          type: 'boss',
           isBoss: true,
           x: bx,
           y: by,
-          radius: 56,
+          radius: 58,
           hp: bossHp,
           maxHp: bossHp,
-          speed: 125,
+          speed: 128,
           damage: 22,
-          xpValue: 200,
-          color: "#ff3b5c",
+          xpValue: 250,
+          color: '#ff3355',
           hitFlash: 0,
           cafeCooldown: 0,
           wobble: 0,
-          // IA do Boss
-          state: "chase", // chase | telegraph_dash | dash | shockwave
-          stateTimer: 3.5,
+          state: 'chase', // chase | telegraph_dash | dash
+          stateTimer: 3.0,
           dashDirX: 0,
           dashDirY: 0
-        });
+        };
+        enemies.push(boss);
+        bossShout(boss, CONFIG.frasesBoss[0]);
       }
 
-      function checkBossSpawn() {
-        if (!bossSpawned && (elapsedTime >= BOSS_TRIGGER_TIME || player.level >= BOSS_TRIGGER_LEVEL)) {
-          spawnMegaFigue();
-        }
-      }
-
-      // =========================================================
-      // ATAQUES AUTOMÁTICOS
-      // =========================================================
-      function findNearestEnemy(maxDist = 700) {
+      // =======================================================================
+      // ⚔️ ATAQUES AUTOMÁTICOS
+      // =======================================================================
+      function findNearestEnemy(maxDist = 800) {
         let best = null;
         let bestD = maxDist;
         for (const e of enemies) {
@@ -1297,7 +1373,7 @@
 
       function fireChinelo() {
         const w = player.weapons.chinelo;
-        const target = findNearestEnemy(750);
+        const target = findNearestEnemy(780);
         if (!target) return;
         SFX.slap();
         const baseAngle = Math.atan2(target.y - player.y, target.x - player.x);
@@ -1305,48 +1381,62 @@
           const spread = (i - (w.count - 1) / 2) * 0.22;
           const ang = baseAngle + spread;
           projectiles.push({
-            kind: "chinelo",
+            kind: 'chinelo',
             x: player.x,
             y: player.y,
             vx: Math.cos(ang) * w.speed,
             vy: Math.sin(ang) * w.speed,
             radius: 15,
             damage: w.damage,
-            pierce: 1,
             life: 1.5,
-            rot: ang,
-            hitIds: new Set()
+            rot: ang
           });
         }
       }
 
       function fireFrase() {
         const w = player.weapons.frases;
-        const phrase = customPhrases[Math.floor(Math.random() * customPhrases.length)] || "Confia!";
+        const phrase = activePhrases[Math.floor(Math.random() * activePhrases.length)] || 'Confia!';
         const target = findNearestEnemy(800);
         const ang = target
-          ? Math.atan2(target.y - player.y, target.x - player.x) + (Math.random() - 0.5) * 0.35
+          ? Math.atan2(target.y - player.y, target.x - player.x) + (Math.random() - 0.5) * 0.25
           : Math.random() * Math.PI * 2;
 
         projectiles.push({
-          kind: "frase",
+          kind: 'frase',
           text: phrase,
           x: player.x,
           y: player.y,
           vx: Math.cos(ang) * w.speed,
           vy: Math.sin(ang) * w.speed,
-          radius: 26 * w.size,
-          scale: w.size,
+          radius: 22,
           damage: w.damage,
-          pierce: w.pierce,
-          life: 2.3,
-          hitIds: new Set()
+          blastRadius: w.blastRadius,
+          life: 1.5
         });
       }
 
-      // =========================================================
-      // DANO, PARTÍCULAS E EFEITOS
-      // =========================================================
+      function triggerPhraseExplosion(x, y, radius, damage) {
+        SFX.boom();
+        addShake(0.1, 3.5);
+        explosions.push({ x, y, radius: 14, maxRadius: radius, life: 0.28, maxLife: 0.28 });
+        spawnParticles(x, y, '#ffd43b', 12, 190);
+        spawnParticles(x, y, '#38bdf8', 8, 150);
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const d = Math.hypot(e.x - x, e.y - y);
+          if (d <= radius + e.radius) {
+            const nx = (e.x - x) / (d || 1);
+            const ny = (e.y - y) / (d || 1);
+            damageEnemy(e, damage, nx * 12, ny * 12);
+          }
+        }
+      }
+
+      // =======================================================================
+      // 💥 DANO, PARTÍCULAS E TEXTOS FLUTUANTES
+      // =======================================================================
       function addShake(duration, intensity) {
         shakeTime = Math.max(shakeTime, duration);
         shakeIntensity = Math.max(shakeIntensity, intensity);
@@ -1360,7 +1450,7 @@
             x, y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
-            radius: 3 + Math.random() * 4,
+            radius: 2.5 + Math.random() * 4,
             color,
             life: 0.25 + Math.random() * 0.25,
             maxLife: 0.5
@@ -1368,29 +1458,31 @@
         }
       }
 
-      function addFloatingText(x, y, text, color = "#fff", size = 16) {
+      function addFloatingText(x, y, text, color = '#fff', size = 16, life = 0.65) {
         floatingTexts.push({
-          x: x + (Math.random() - 0.5) * 18,
+          x: x + (Math.random() - 0.5) * 16,
           y: y - 10,
-          text,
+          text: String(text),
           color,
           size,
-          life: 0.65,
-          vy: -55
+          life,
+          maxLife: life,
+          vy: -52
         });
       }
 
       function damageEnemy(enemy, amount, knockX = 0, knockY = 0) {
+        if (enemy.hp <= 0) return;
         enemy.hp -= amount;
-        enemy.hitFlash = 0.12;
+        enemy.hitFlash = 0.13;
         if (!enemy.isBoss) {
-          enemy.x += knockX * 8;
-          enemy.y += knockY * 8;
+          enemy.x = clamp(enemy.x + knockX, enemy.radius, ARENA_SIZE - enemy.radius);
+          enemy.y = clamp(enemy.y + knockY, enemy.radius, ARENA_SIZE - enemy.radius);
         } else {
-          addShake(0.08, 3);
+          addShake(0.07, 2.5);
         }
         SFX.hit();
-        addFloatingText(enemy.x, enemy.y - enemy.radius * 0.6, Math.round(amount), enemy.isBoss ? "#ffd43b" : "#fff", enemy.isBoss ? 20 : 15);
+        addFloatingText(enemy.x, enemy.y - enemy.radius * 0.65, Math.round(amount), enemy.isBoss ? '#ffd43b' : '#ffffff', enemy.isBoss ? 20 : 15);
         spawnParticles(enemy.x, enemy.y, enemy.color, enemy.isBoss ? 8 : 5, 130);
 
         if (enemy.hp <= 0) {
@@ -1400,32 +1492,24 @@
 
       function killEnemy(enemy) {
         kills++;
-        spawnParticles(enemy.x, enemy.y, enemy.color, enemy.isBoss ? 35 : 12, enemy.isBoss ? 260 : 170);
+        spawnParticles(enemy.x, enemy.y, enemy.color, enemy.isBoss ? 40 : 12, enemy.isBoss ? 280 : 170);
 
         if (enemy.isBoss) {
-          bossHud.style.display = "none";
+          bossHud.style.display = 'none';
           triggerVictory();
           return;
         }
 
-        // Dropar Gema de XP
         gems.push({
           x: enemy.x,
           y: enemy.y,
           value: enemy.xpValue,
-          color: enemy.type === "tank" ? "#ff3b5c" : enemy.type === "runner" ? "#ffd43b" : "#38bdf8",
-          radius: enemy.type === "tank" ? 9 : 7
+          color: enemy.type === 'tank' ? '#ff3355' : enemy.type === 'runner' ? '#ffd43b' : '#38bdf8',
+          radius: enemy.type === 'tank' ? 9 : 7
         });
 
-        // Chance de dropar Pão de Queijo (cura)
         if (Math.random() < 0.065) {
-          pickups.push({
-            x: enemy.x + 12,
-            y: enemy.y,
-            kind: Math.random() < 0.6 ? "🧀" : "⚡",
-            heal: 22,
-            radius: 14
-          });
+          pickups.push({ x: enemy.x + 10, y: enemy.y, kind: '❤️', heal: 22, radius: 14 });
         }
       }
 
@@ -1435,84 +1519,81 @@
         player.invulnTimer = 0.65;
         SFX.hurt();
         addShake(0.22, 8);
-        addFloatingText(player.x, player.y - 28, `-${amount}`, "#ff3b5c", 20);
-        spawnParticles(player.x, player.y, "#ff3b5c", 10, 160);
+        addFloatingText(player.x, player.y - 28, `-${amount}`, '#ff3355', 20);
+        spawnParticles(player.x, player.y, '#ff3355', 10, 160);
 
-        if (player.hp <= 0) {
-          triggerGameOver();
-        }
+        if (player.hp <= 0) triggerGameOver();
       }
 
-      // =========================================================
-      // TELAS DE FIM DE JOGO E VITÓRIA
-      // =========================================================
+      // =======================================================================
+      // 🏆 TELAS DE GAME OVER E VITÓRIA
+      // =======================================================================
       function formatTime(sec) {
         const m = Math.floor(sec / 60);
         const s = Math.floor(sec % 60);
-        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
 
       function saveAndGetBestTime() {
-        const prev = parseFloat(localStorage.getItem(STORAGE_KEY_BEST_TIME) || "0");
+        const prev = parseFloat(localStorage.getItem(STORAGE_KEY_BEST_TIME) || '0');
         const best = Math.max(prev, elapsedTime);
         localStorage.setItem(STORAGE_KEY_BEST_TIME, String(best));
         return best;
       }
 
-      function getProvocativeTaunt(sec) {
-        if (sec < 15) return "Durou menos que café frio! O Figue nem suou!";
-        if (sec < 35) return "Já cansou? Os Mini-Figues estavam só aquecendo!";
-        if (sec < 60) return "Quase chegou no chefão... faltou fôlego!";
-        return "Cercado por Figues! Mas lutou com honra!";
+      function getGameOverPhrase(sec) {
+        if (sec < 15) return CONFIG.frasesGameOver.curto;
+        if (sec < 35) return CONFIG.frasesGameOver.medio;
+        if (sec < CONFIG.bossSpawnTime) return CONFIG.frasesGameOver.quase;
+        return CONFIG.frasesGameOver.longo;
       }
 
       function triggerGameOver() {
-        gameState = "gameover";
+        gameState = 'gameover';
         const best = saveAndGetBestTime();
-        document.getElementById("gameOverTaunt").textContent = getProvocativeTaunt(elapsedTime);
-        document.getElementById("goTime").textContent = formatTime(elapsedTime);
-        document.getElementById("goKills").textContent = kills;
-        document.getElementById("goLevel").textContent = player.level;
-        document.getElementById("goBest").textContent = formatTime(best);
-        gameOverOverlay.classList.remove("hidden");
+        document.getElementById('gameOverTaunt').textContent = getGameOverPhrase(elapsedTime);
+        document.getElementById('goTime').textContent = formatTime(elapsedTime);
+        document.getElementById('goKills').textContent = kills;
+        document.getElementById('goLevel').textContent = player.level;
+        document.getElementById('goBest').textContent = formatTime(best);
+        gameOverOverlay.classList.remove('hidden');
       }
 
       function triggerVictory() {
-        gameState = "victory";
+        gameState = 'victory';
         SFX.victory();
         const best = saveAndGetBestTime();
-        document.getElementById("vicTime").textContent = formatTime(elapsedTime);
-        document.getElementById("vicKills").textContent = kills;
-        document.getElementById("vicLevel").textContent = player.level;
-        document.getElementById("vicBest").textContent = formatTime(best);
+        document.getElementById('vicTime').textContent = formatTime(elapsedTime);
+        document.getElementById('vicKills').textContent = kills;
+        document.getElementById('vicLevel').textContent = player.level;
+        document.getElementById('vicBest').textContent = formatTime(best);
 
-        // Explosão de confetes no Canvas
         confetti = [];
-        const colors = ["#ffd43b", "#ff3b5c", "#2ee59d", "#38bdf8", "#9b5de5", "#ff6b35"];
-        for (let i = 0; i < 120; i++) {
+        const colors = ['#ffd43b', '#ff3355', '#2ee59d', '#38bdf8', '#a855f7', '#ff6b35'];
+        for (let i = 0; i < 130; i++) {
           confetti.push({
-            x: viewW / 2 + (Math.random() - 0.5) * 200,
+            x: viewW / 2 + (Math.random() - 0.5) * 220,
             y: viewH / 2 + (Math.random() - 0.5) * 100,
-            vx: (Math.random() - 0.5) * 520,
-            vy: -200 - Math.random() * 350,
+            vx: (Math.random() - 0.5) * 560,
+            vy: -220 - Math.random() * 360,
             size: 6 + Math.random() * 6,
             color: colors[i % colors.length],
             rot: Math.random() * Math.PI * 2,
             vrot: (Math.random() - 0.5) * 10
           });
         }
-        victoryOverlay.classList.remove("hidden");
+        victoryOverlay.classList.remove('hidden');
       }
 
-      // =========================================================
-      // ATUALIZAÇÃO (UPDATE COM DELTA TIME LIMITADO)
-      // =========================================================
+      // =======================================================================
+      // 🔄 UPDATE (DELTA-TIME LIMITADO)
+      // =======================================================================
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
       }
 
       function update(dt) {
-        if (gameState === "victory") {
+        if (gameState === 'victory') {
           for (const c of confetti) {
             c.vy += 450 * dt;
             c.x += c.vx * dt;
@@ -1521,63 +1602,53 @@
           }
           return;
         }
-        if (gameState !== "playing") return;
+        if (gameState !== 'playing') return;
 
         elapsedTime += dt;
-
         if (bannerTimer > 0) {
           bannerTimer -= dt;
-          if (bannerTimer <= 0) bossBanner.classList.remove("show");
+          if (bannerTimer <= 0) bossBanner.classList.remove('show');
         }
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
 
-        if (shakeTime > 0) {
-          shakeTime = Math.max(0, shakeTime - dt);
-        }
-
-        // 1. Movimentação do Jogador
+        // 1. Movimento do Jogador
         let mx = 0, my = 0;
-        if (keys["w"] || keys["arrowup"]) my -= 1;
-        if (keys["s"] || keys["arrowdown"]) my += 1;
-        if (keys["a"] || keys["arrowleft"]) mx -= 1;
-        if (keys["d"] || keys["arrowright"]) mx += 1;
+        if (keys['w'] || keys['arrowup']) my -= 1;
+        if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
 
         if (joystick.active && (Math.abs(joystick.dx) > 0.05 || Math.abs(joystick.dy) > 0.05)) {
           mx = joystick.dx;
           my = joystick.dy;
         } else {
           const len = Math.hypot(mx, my);
-          if (len > 0) {
-            mx /= len;
-            my /= len;
-          }
+          if (len > 0) { mx /= len; my /= len; }
         }
 
         player.x = clamp(player.x + mx * player.speed * dt, player.radius + 10, ARENA_SIZE - player.radius - 10);
         player.y = clamp(player.y + my * player.speed * dt, player.radius + 10, ARENA_SIZE - player.radius - 10);
-
         if (mx !== 0) player.facing = mx > 0 ? 1 : -1;
-        if (Math.hypot(mx, my) > 0.1) {
-          player.walkAnim += dt * 12;
-        } else {
-          player.walkAnim = 0;
-        }
-
+        player.walkAnim = Math.hypot(mx, my) > 0.1 ? player.walkAnim + dt * 12 : 0;
         if (player.invulnTimer > 0) player.invulnTimer -= dt;
 
-        // Câmera suave
+        // Câmera acompanha suavemente
         const targetCamX = clamp(player.x - viewW / 2, 0, Math.max(0, ARENA_SIZE - viewW));
         const targetCamY = clamp(player.y - viewH / 2, 0, Math.max(0, ARENA_SIZE - viewH));
         camera.x += (targetCamX - camera.x) * Math.min(1, dt * 10);
         camera.y += (targetCamY - camera.y) * Math.min(1, dt * 10);
 
-        // 2. Spawn de Ondas e Boss
-        checkBossSpawn();
+        // 2. Spawn do Boss e Ondas
+        if (!bossSpawned && elapsedTime >= CONFIG.bossSpawnTime) {
+          spawnMegaFigue();
+        }
+
         spawnTimer -= dt;
-        const maxEnemies = endlessMode ? 95 : 65;
+        const maxEnemies = endlessMode ? 100 : 68;
         if (spawnTimer <= 0 && enemies.length < maxEnemies) {
-          const burst = 1 + Math.floor(elapsedTime / 22);
+          const burst = 1 + Math.floor(elapsedTime / 20);
           for (let i = 0; i < burst; i++) spawnMiniFigue();
-          spawnTimer = Math.max(0.32, 1.25 - elapsedTime * 0.012);
+          spawnTimer = Math.max(0.3, 1.2 - elapsedTime * 0.012);
         }
 
         // 3. Armas Automáticas
@@ -1593,7 +1664,7 @@
           player.weapons.frases.timer = player.weapons.frases.cooldown;
         }
 
-        // Café orbitando
+        // Café Orbitante (dano + empurrão)
         const cafe = player.weapons.cafe;
         cafe.angle += cafe.rotSpeed * dt;
         for (let i = 0; i < cafe.count; i++) {
@@ -1605,9 +1676,8 @@
             const e = enemies[j];
             if (e.cafeCooldown <= 0 && Math.hypot(e.x - cx, e.y - cy) < e.radius + 18) {
               e.cafeCooldown = 0.35;
-              const kx = (e.x - player.x) / (Math.hypot(e.x - player.x, e.y - player.y) || 1);
-              const ky = (e.y - player.y) / (Math.hypot(e.x - player.x, e.y - player.y) || 1);
-              damageEnemy(e, cafe.damage, kx, ky);
+              const d = Math.hypot(e.x - player.x, e.y - player.y) || 1;
+              damageEnemy(e, cafe.damage, ((e.x - player.x) / d) * cafe.knockback, ((e.y - player.y) / d) * cafe.knockback);
             }
           }
         }
@@ -1618,26 +1688,41 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.life -= dt;
-          if (p.kind === "chinelo") p.rot += 15 * dt;
+          if (p.kind === 'chinelo') p.rot += 16 * dt;
 
-          let remove = p.life <= 0 || p.x < 0 || p.x > ARENA_SIZE || p.y < 0 || p.y > ARENA_SIZE;
+          let remove = p.x < 0 || p.x > ARENA_SIZE || p.y < 0 || p.y > ARENA_SIZE;
           if (!remove) {
             for (let j = enemies.length - 1; j >= 0; j--) {
               const e = enemies[j];
-              if (p.hitIds.has(e.id)) continue;
               if (Math.hypot(e.x - p.x, e.y - p.y) < e.radius + p.radius) {
-                p.hitIds.add(e.id);
-                const d = Math.hypot(p.vx, p.vy) || 1;
-                damageEnemy(e, p.damage, p.vx / d, p.vy / d);
-                p.pierce--;
-                if (p.pierce <= 0) {
-                  remove = true;
-                  break;
+                if (p.kind === 'frase') {
+                  triggerPhraseExplosion(p.x, p.y, p.blastRadius, p.damage);
+                } else {
+                  const d = Math.hypot(p.vx, p.vy) || 1;
+                  damageEnemy(e, p.damage, (p.vx / d) * 8, (p.vy / d) * 8);
                 }
+                remove = true;
+                break;
               }
             }
           }
+
+          if (!remove && p.life <= 0) {
+            if (p.kind === 'frase') {
+              triggerPhraseExplosion(p.x, p.y, p.blastRadius, p.damage);
+            }
+            remove = true;
+          }
+
           if (remove) projectiles.splice(i, 1);
+        }
+
+        // Explosões dos Balões de Frase
+        for (let i = explosions.length - 1; i >= 0; i--) {
+          const ex = explosions[i];
+          ex.life -= dt;
+          ex.radius = ex.maxRadius * (1 - ex.life / ex.maxLife);
+          if (ex.life <= 0) explosions.splice(i, 1);
         }
 
         // 5. Inimigos e IA do Mega Figue
@@ -1649,7 +1734,7 @@
           }
           if (e.hitFlash > 0) e.hitFlash -= dt;
           if (e.cafeCooldown > 0) e.cafeCooldown -= dt;
-          e.wobble += dt * (e.type === "runner" ? 14 : 8);
+          e.wobble += dt * (e.type === 'runner' ? 14 : 8);
 
           const dx = player.x - e.x;
           const dy = player.y - e.y;
@@ -1662,7 +1747,7 @@
             e.y += (dy / dist) * e.speed * dt;
           }
 
-          // Separação leve entre inimigos
+          // Separação suave entre inimigos
           for (let j = i - 1; j >= Math.max(0, i - 12); j--) {
             const o = enemies[j];
             const ox = e.x - o.x;
@@ -1676,7 +1761,6 @@
             }
           }
 
-          // Colisão com Jogador
           if (dist < e.radius + player.radius - 4) {
             damagePlayer(e.damage);
           }
@@ -1702,9 +1786,8 @@
           const dy = player.y - g.y;
           const dist = Math.hypot(dx, dy) || 1;
           if (dist < player.magnetRadius) {
-            const pull = 440 * dt;
-            g.x += (dx / dist) * pull;
-            g.y += (dy / dist) * pull;
+            g.x += (dx / dist) * 460 * dt;
+            g.y += (dy / dist) * 460 * dt;
           }
           if (dist < player.radius + g.radius + 6) {
             player.xp += g.value;
@@ -1726,12 +1809,12 @@
           if (Math.hypot(player.x - p.x, player.y - p.y) < player.radius + p.radius + 8) {
             player.hp = Math.min(player.maxHp, player.hp + p.heal);
             SFX.heal();
-            addFloatingText(player.x, player.y - 24, `+${p.heal} HP`, "#2ee59d", 18);
+            addFloatingText(player.x, player.y - 24, `+${p.heal} HP`, '#2ee59d', 18);
             pickups.splice(i, 1);
           }
         }
 
-        // 9. Partículas e Textos Flutuantes
+        // 9. Partículas e Textos
         for (let i = particles.length - 1; i >= 0; i--) {
           const pt = particles[i];
           pt.x += pt.vx * dt;
@@ -1755,35 +1838,35 @@
       function updateBossAI(boss, dx, dy, dist, dt) {
         boss.stateTimer -= dt;
 
-        if (boss.state === "chase") {
+        if (boss.state === 'chase') {
           boss.x += (dx / dist) * boss.speed * dt;
           boss.y += (dy / dist) * boss.speed * dt;
           if (boss.stateTimer <= 0) {
             if (Math.random() < 0.6) {
-              boss.state = "telegraph_dash";
+              boss.state = 'telegraph_dash';
               boss.stateTimer = 0.85;
               boss.dashDirX = dx / dist;
               boss.dashDirY = dy / dist;
+              bossShout(boss);
             } else {
-              // Onda de choque + invoca 3 mini-figues
               shockwaves.push({ x: boss.x, y: boss.y, radius: boss.radius, maxRadius: 270, speed: 300, alpha: 1, hitPlayer: false });
               addShake(0.25, 6);
-              for (let k = 0; k < 3; k++) spawnMiniFigue("runner", boss);
+              bossShout(boss);
+              for (let k = 0; k < 3; k++) spawnMiniFigue('runner', boss);
               boss.stateTimer = 3.2;
             }
           }
-        } else if (boss.state === "telegraph_dash") {
-          // Fica parado mirando com linha vermelha
+        } else if (boss.state === 'telegraph_dash') {
           if (boss.stateTimer <= 0) {
-            boss.state = "dash";
+            boss.state = 'dash';
             boss.stateTimer = 0.55;
             addShake(0.15, 5);
           }
-        } else if (boss.state === "dash") {
-          boss.x = clamp(boss.x + boss.dashDirX * 560 * dt, boss.radius, ARENA_SIZE - boss.radius);
-          boss.y = clamp(boss.y + boss.dashDirY * 560 * dt, boss.radius, ARENA_SIZE - boss.radius);
+        } else if (boss.state === 'dash') {
+          boss.x = clamp(boss.x + boss.dashDirX * 570 * dt, boss.radius, ARENA_SIZE - boss.radius);
+          boss.y = clamp(boss.y + boss.dashDirY * 570 * dt, boss.radius, ARENA_SIZE - boss.radius);
           if (boss.stateTimer <= 0) {
-            boss.state = "chase";
+            boss.state = 'chase';
             boss.stateTimer = 2.6;
           }
         }
@@ -1798,8 +1881,8 @@
         timeText.textContent = formatTime(elapsedTime);
 
         if (!bossSpawned) {
-          const rem = Math.max(0, Math.ceil(BOSS_TRIGGER_TIME - elapsedTime));
-          bossTimerText.textContent = `${rem}s (ou Nv.${BOSS_TRIGGER_LEVEL})`;
+          const rem = Math.max(0, Math.ceil(CONFIG.bossSpawnTime - elapsedTime));
+          bossTimerText.textContent = `${rem}s`;
         } else {
           const boss = enemies.find(e => e.isBoss);
           if (boss) {
@@ -1809,13 +1892,27 @@
         }
       }
 
-      // =========================================================
-      // RENDERIZAÇÃO (CANVAS 2D)
-      // =========================================================
+      // =======================================================================
+      // 🎨 RENDERIZAÇÃO (ARENA ESCURA ARCADE + IMAGENS CIRCULARES COVER)
+      // =======================================================================
+      function drawCircularCoverImage(img, radius) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const side = Math.min(iw, ih);
+        const sx = (iw - side) / 2;
+        const sy = (ih - side) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, side, side, -radius, -radius, radius * 2, radius * 2);
+        ctx.restore();
+      }
+
       function render() {
         ctx.save();
 
-        // Screen Shake
         let sx = 0, sy = 0;
         if (shakeTime > 0) {
           sx = (Math.random() - 0.5) * shakeIntensity * 2;
@@ -1823,55 +1920,64 @@
         }
         ctx.translate(-camera.x + sx, -camera.y + sy);
 
-        // Fundo da Arena Quadriculado
-        drawArenaBackground();
+        drawDarkArcadeArena();
 
         // Ondas de Choque do Boss
         for (const s of shockwaves) {
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255, 59, 92, ${s.alpha})`;
-          ctx.lineWidth = 8;
+          ctx.strokeStyle = `rgba(255, 51, 85, ${s.alpha})`;
+          ctx.lineWidth = 7;
           ctx.stroke();
         }
 
-        // Gemas de XP
+        // Explosões dos Balões de Frase
+        for (const ex of explosions) {
+          const alpha = Math.max(0, ex.life / ex.maxLife);
+          ctx.beginPath();
+          ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 212, 59, ${alpha * 0.28})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+
+        // Gemas de XP Brilhantes
         for (const g of gems) {
           ctx.save();
           ctx.translate(g.x, g.y);
           ctx.rotate(Math.PI / 4);
+          ctx.shadowColor = g.color;
+          ctx.shadowBlur = 10;
           ctx.fillStyle = g.color;
-          ctx.strokeStyle = "#1a162b";
-          ctx.lineWidth = 2;
           ctx.fillRect(-g.radius, -g.radius, g.radius * 2, g.radius * 2);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
           ctx.strokeRect(-g.radius, -g.radius, g.radius * 2, g.radius * 2);
           ctx.restore();
         }
 
         // Pickups de Cura
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         for (const p of pickups) {
           const bob = Math.sin(elapsedTime * 6 + p.x) * 4;
-          ctx.font = "24px sans-serif";
+          ctx.font = '24px sans-serif';
           ctx.fillText(p.kind, p.x, p.y + bob);
         }
 
         // Inimigos
-        for (const e of enemies) {
-          drawEnemy(e);
-        }
+        for (const e of enemies) drawEnemy(e);
 
-        // Jogador
+        // Jogador e Café Orbitante
         if (player) {
           drawPlayer();
           drawOrbitingCoffee();
         }
 
         // Projéteis
-        for (const p of projectiles) {
-          drawProjectile(p);
-        }
+        for (const p of projectiles) drawProjectile(p);
 
         // Partículas
         for (const pt of particles) {
@@ -1883,11 +1989,11 @@
         }
         ctx.globalAlpha = 1;
 
-        // Números de Dano Flutuantes
+        // Textos Flutuantes (Danos e Falas do Boss)
         for (const ft of floatingTexts) {
-          ctx.globalAlpha = Math.max(0, ft.life / 0.65);
-          ctx.font = `900 ${ft.size}px "Trebuchet MS", sans-serif`;
-          ctx.strokeStyle = "#1a162b";
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = `700 ${ft.size}px 'Fredoka', sans-serif`;
+          ctx.strokeStyle = '#0b0914';
           ctx.lineWidth = 4;
           ctx.strokeText(ft.text, ft.x, ft.y);
           ctx.fillStyle = ft.color;
@@ -1897,13 +2003,12 @@
 
         ctx.restore();
 
-        // Elementos de Tela (Minimapa, Joystick, Confetes)
-        if (gameState === "playing" || gameState === "paused") {
+        if (gameState === 'playing' || gameState === 'paused') {
           drawMinimap();
           drawVirtualJoystick();
         }
 
-        if (gameState === "victory") {
+        if (gameState === 'victory') {
           for (const c of confetti) {
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -1915,88 +2020,78 @@
         }
       }
 
-      function drawArenaBackground() {
-        ctx.fillStyle = "#e8f5c8";
+      function drawDarkArcadeArena() {
+        ctx.fillStyle = '#110f1d';
         ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
 
-        const tile = 80;
-        const startX = Math.floor(camera.x / tile) * tile;
-        const startY = Math.floor(camera.y / tile) * tile;
-        const endX = Math.min(ARENA_SIZE, camera.x + viewW + tile);
-        const endY = Math.min(ARENA_SIZE, camera.y + viewH + tile);
+        const step = 80;
+        const startX = Math.floor(camera.x / step) * step;
+        const startY = Math.floor(camera.y / step) * step;
+        const endX = Math.min(ARENA_SIZE, camera.x + viewW + step);
+        const endY = Math.min(ARENA_SIZE, camera.y + viewH + step);
 
-        ctx.fillStyle = "#dcf0b0";
-        for (let x = startX; x < endX; x += tile) {
-          for (let y = startY; y < endY; y += tile) {
-            if (((x / tile) + (y / tile)) % 2 === 0) {
-              ctx.fillRect(x, y, tile, tile);
-            }
-          }
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = startX; x <= endX; x += step) {
+          ctx.moveTo(x, startY);
+          ctx.lineTo(x, endY);
         }
-
-        // Decorações sutis
-        ctx.globalAlpha = 0.35;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        for (const d of decorProps) {
-          if (d.x < camera.x - 40 || d.x > camera.x + viewW + 40 || d.y < camera.y - 40 || d.y > camera.y + viewH + 40) continue;
-          ctx.save();
-          ctx.translate(d.x, d.y);
-          ctx.rotate(d.rot);
-          ctx.font = `${d.size}px sans-serif`;
-          ctx.fillText(d.icon, 0, 0);
-          ctx.restore();
+        for (let y = startY; y <= endY; y += step) {
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
         }
-        ctx.globalAlpha = 1;
+        ctx.stroke();
 
-        // Borda da Arena
-        ctx.strokeStyle = "#ff3b5c";
-        ctx.lineWidth = 10;
-        ctx.strokeRect(5, 5, ARENA_SIZE - 10, ARENA_SIZE - 10);
+        // Borda luminosa da arena
+        ctx.strokeStyle = '#ff3355';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, ARENA_SIZE - 8, ARENA_SIZE - 8);
       }
 
       function drawPlayer() {
-        const hop = Math.abs(Math.sin(player.walkAnim)) * 7;
+        const hop = Math.abs(Math.sin(player.walkAnim)) * 6;
         const blink = player.invulnTimer > 0 && Math.floor(player.invulnTimer * 18) % 2 === 0;
         if (blink) ctx.globalAlpha = 0.45;
 
-        // Sombra
-        ctx.fillStyle = "rgba(26, 22, 43, 0.25)";
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + player.radius, player.radius * 0.85, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(player.x, player.y + player.radius, player.radius * 0.85, 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
         ctx.translate(player.x, player.y - hop);
 
-        // Corpo cartoon
-        ctx.fillStyle = "#38bdf8";
-        ctx.strokeStyle = "#1a162b";
-        ctx.lineWidth = 3.5;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
 
-        // Boné / detalhe
-        ctx.fillStyle = "#ffd43b";
+        // Boné
+        ctx.fillStyle = '#ffd43b';
         ctx.beginPath();
-        ctx.arc(0, -8, player.radius * 0.85, Math.PI, 0);
+        ctx.arc(0, -7, player.radius * 0.82, Math.PI, 0);
         ctx.fill();
         ctx.stroke();
 
-        // Olhos
-        const eyeOff = player.facing * 4;
-        ctx.fillStyle = "#1a162b";
+        // Olhos e sorriso
+        const off = player.facing * 4;
+        ctx.fillStyle = '#0b0914';
         ctx.beginPath();
-        ctx.arc(-5 + eyeOff, -1, 3.2, 0, Math.PI * 2);
-        ctx.arc(6 + eyeOff, -1, 3.2, 0, Math.PI * 2);
+        ctx.arc(-5 + off, -1, 3, 0, Math.PI * 2);
+        ctx.arc(6 + off, -1, 3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sorriso determinado
+        ctx.strokeStyle = '#0b0914';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(eyeOff, 4, 6, 0.1 * Math.PI, 0.9 * Math.PI);
-        ctx.lineWidth = 2.5;
+        ctx.arc(off, 4, 6, 0.1 * Math.PI, 0.9 * Math.PI);
         ctx.stroke();
 
         ctx.restore();
@@ -2005,33 +2100,33 @@
 
       function drawOrbitingCoffee() {
         const cafe = player.weapons.cafe;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         for (let i = 0; i < cafe.count; i++) {
           const ang = cafe.angle + (i * Math.PI * 2) / cafe.count;
           const cx = player.x + Math.cos(ang) * cafe.radius;
           const cy = player.y + Math.sin(ang) * cafe.radius;
 
-          ctx.fillStyle = "rgba(255, 107, 53, 0.25)";
+          ctx.fillStyle = 'rgba(255, 107, 53, 0.25)';
           ctx.beginPath();
-          ctx.arc(cx, cy, 19, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.font = "24px sans-serif";
-          ctx.fillText("☕", cx, cy);
+          ctx.font = '24px sans-serif';
+          ctx.fillText('☕', cx, cy);
         }
       }
 
       function drawEnemy(e) {
-        // Linha de aviso da investida do Mega Figue
-        if (e.isBoss && e.state === "telegraph_dash") {
+        // Aviso de Dash do Mega Figue
+        if (e.isBoss && e.state === 'telegraph_dash') {
           ctx.save();
-          ctx.strokeStyle = "rgba(255, 59, 92, 0.75)";
+          ctx.strokeStyle = 'rgba(255, 51, 85, 0.85)';
           ctx.lineWidth = 10;
           ctx.setLineDash([16, 12]);
           ctx.beginPath();
           ctx.moveTo(e.x, e.y);
-          ctx.lineTo(e.x + e.dashDirX * 360, e.y + e.dashDirY * 360);
+          ctx.lineTo(e.x + e.dashDirX * 380, e.y + e.dashDirY * 380);
           ctx.stroke();
           ctx.restore();
         }
@@ -2039,7 +2134,7 @@
         const hop = Math.abs(Math.sin(e.wobble)) * (e.isBoss ? 8 : 4);
 
         // Sombra
-        ctx.fillStyle = "rgba(26, 22, 43, 0.28)";
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
         ctx.beginPath();
         ctx.ellipse(e.x, e.y + e.radius, e.radius * 0.85, e.isBoss ? 14 : 7, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -2047,95 +2142,62 @@
         ctx.save();
         ctx.translate(e.x, e.y - hop);
 
-        // Aura do Corredor ou Boss
-        if (e.type === "runner" || e.isBoss) {
-          ctx.strokeStyle = e.isBoss ? "rgba(255,59,92,0.45)" : "rgba(255,212,59,0.6)";
-          ctx.lineWidth = e.isBoss ? 8 : 4;
+        // Aura brilhante vermelha/dourada no Mega Figue
+        if (e.isBoss) {
+          const pulse = 6 + Math.sin(elapsedTime * 8) * 3;
+          ctx.save();
+          ctx.shadowColor = '#ffd43b';
+          ctx.shadowBlur = 26;
+          ctx.strokeStyle = '#ff3355';
+          ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.arc(0, 0, e.radius + 5, 0, Math.PI * 2);
+          ctx.arc(0, 0, e.radius + pulse, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.restore();
         }
 
-        // Rosto (Foto do usuário ou Cartoon)
-        if (customFaceImg) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(customFaceImg, -e.radius, -e.radius, e.radius * 2, e.radius * 2);
-          if (e.hitFlash > 0) {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-            ctx.fillRect(-e.radius, -e.radius, e.radius * 2, e.radius * 2);
-          }
-          ctx.restore();
+        const img = e.isBoss ? (assets.bossReady ? assets.bossImg : null) : (assets.miniReady ? assets.miniImg : null);
 
-          ctx.strokeStyle = e.isBoss ? "#ff3b5c" : "#1a162b";
+        if (img) {
+          drawCircularCoverImage(img, e.radius);
+
+          // Efeito de piscar branco ao tomar dano
+          if (e.hitFlash > 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.beginPath();
+            ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Borda colorida
+          ctx.strokeStyle = e.isBoss ? '#ffd43b' : e.color;
           ctx.lineWidth = e.isBoss ? 5 : 3;
           ctx.beginPath();
           ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
           ctx.stroke();
         } else {
-          // Rosto cartoon caricato do Figue
-          ctx.fillStyle = e.hitFlash > 0 ? "#ffffff" : e.color;
-          ctx.strokeStyle = "#1a162b";
-          ctx.lineWidth = e.isBoss ? 5 : 3;
+          // Fallback gracioso (rosto cartoon/emoji)
+          ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+          ctx.strokeStyle = e.isBoss ? '#ffd43b' : '#ffffff';
+          ctx.lineWidth = e.isBoss ? 5 : 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          const scared = (e.isBoss && e.hp / e.maxHp < 0.3) || e.hitFlash > 0;
-          const r = e.radius;
-
-          // Olhos
-          ctx.fillStyle = "#fff";
-          ctx.beginPath();
-          ctx.arc(-r * 0.32, -r * 0.12, r * 0.2, 0, Math.PI * 2);
-          ctx.arc(r * 0.32, -r * 0.12, r * 0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#1a162b";
-          ctx.beginPath();
-          ctx.arc(-r * 0.32, -r * 0.12, r * 0.08, 0, Math.PI * 2);
-          ctx.arc(r * 0.32, -r * 0.12, r * 0.08, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Sobrancelhas (bravo ou assustado)
-          ctx.lineWidth = Math.max(2, r * 0.1);
-          ctx.beginPath();
-          if (scared) {
-            ctx.moveTo(-r * 0.5, -r * 0.32);
-            ctx.lineTo(-r * 0.15, -r * 0.48);
-            ctx.moveTo(r * 0.5, -r * 0.32);
-            ctx.lineTo(r * 0.15, -r * 0.48);
-          } else {
-            ctx.moveTo(-r * 0.52, -r * 0.42);
-            ctx.lineTo(-r * 0.12, -r * 0.26);
-            ctx.moveTo(r * 0.52, -r * 0.42);
-            ctx.lineTo(r * 0.12, -r * 0.26);
-          }
-          ctx.stroke();
-
-          // Boca
-          ctx.beginPath();
-          if (scared) {
-            ctx.arc(0, r * 0.32, r * 0.18, 0, Math.PI * 2);
-            ctx.fillStyle = "#1a162b";
-            ctx.fill();
-          } else {
-            ctx.arc(0, r * 0.42, r * 0.28, Math.PI * 1.15, Math.PI * 1.85);
-            ctx.stroke();
-          }
+          ctx.font = `${Math.round(e.radius * 1.15)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(e.isBoss ? '👹' : (e.type === 'runner' ? '🤪' : '😈'), 0, 2);
         }
 
-        // Mini barra de HP se já tomou dano (não-boss)
+        // Mini barra de HP para inimigos feridos
         if (!e.isBoss && e.hp < e.maxHp) {
           const bw = e.radius * 1.8;
-          ctx.fillStyle = "#1a162b";
-          ctx.fillRect(-bw / 2, -e.radius - 12, bw, 6);
-          ctx.fillStyle = "#2ee59d";
-          ctx.fillRect(-bw / 2 + 1, -e.radius - 11, (bw - 2) * (e.hp / e.maxHp), 4);
+          ctx.fillStyle = '#0b0914';
+          ctx.fillRect(-bw / 2, -e.radius - 12, bw, 5);
+          ctx.fillStyle = '#2ee59d';
+          ctx.fillRect(-bw / 2 + 1, -e.radius - 11, (bw - 2) * (e.hp / e.maxHp), 3);
         }
 
         ctx.restore();
@@ -2144,72 +2206,64 @@
       function drawProjectile(p) {
         ctx.save();
         ctx.translate(p.x, p.y);
-        if (p.kind === "chinelo") {
+        if (p.kind === 'chinelo') {
           ctx.rotate(p.rot);
-          ctx.font = "28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("🩴", 0, 0);
-        } else if (p.kind === "frase") {
-          ctx.scale(p.scale, p.scale);
-          ctx.font = '900 13px "Trebuchet MS", sans-serif';
+          ctx.font = '28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🩴', 0, 0);
+        } else if (p.kind === 'frase') {
+          ctx.font = "700 13px 'Fredoka', sans-serif";
           const tw = ctx.measureText(p.text).width;
           const bw = tw + 20;
           const bh = 28;
 
-          ctx.fillStyle = "#fff9e6";
-          ctx.strokeStyle = "#1a162b";
-          ctx.lineWidth = 3;
+          ctx.shadowColor = '#ffd43b';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fff9e6';
+          ctx.strokeStyle = '#ff6b35';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 12);
           ctx.fill();
           ctx.stroke();
+          ctx.shadowBlur = 0;
 
-          ctx.fillStyle = "#1a162b";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
+          ctx.fillStyle = '#110f1d';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.fillText(p.text, 0, 1);
         }
         ctx.restore();
       }
 
       function drawMinimap() {
-        const size = Math.min(126, viewW * 0.24);
+        const size = Math.min(124, viewW * 0.24);
         const pad = 14;
         const x0 = viewW - size - pad;
         const y0 = viewH - size - pad;
         const scale = size / ARENA_SIZE;
 
         ctx.save();
-        ctx.fillStyle = "rgba(22, 20, 38, 0.72)";
-        ctx.strokeStyle = "#fff9e6";
-        ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(17, 15, 29, 0.8)';
+        ctx.strokeStyle = '#4f4685';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(x0, y0, size, size, 12);
         ctx.fill();
         ctx.stroke();
 
-        // Gemas
-        ctx.fillStyle = "#38bdf8";
-        for (const g of gems) {
-          ctx.fillRect(x0 + g.x * scale - 1, y0 + g.y * scale - 1, 2, 2);
-        }
-
-        // Inimigos e Boss
         for (const e of enemies) {
-          ctx.fillStyle = e.isBoss ? "#ff3b5c" : "#ff6b35";
-          const r = e.isBoss ? 4.5 : 2;
+          ctx.fillStyle = e.isBoss ? '#ffd43b' : '#ff3355';
           ctx.beginPath();
-          ctx.arc(x0 + e.x * scale, y0 + e.y * scale, r, 0, Math.PI * 2);
+          ctx.arc(x0 + e.x * scale, y0 + e.y * scale, e.isBoss ? 4.5 : 2, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Jogador
-        ctx.fillStyle = "#2ee59d";
+        ctx.fillStyle = '#2ee59d';
         ctx.beginPath();
         ctx.arc(x0 + player.x * scale, y0 + player.y * scale, 3.5, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.restore();
       }
 
@@ -2218,82 +2272,76 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(joystick.originX, joystick.originY, joystick.maxRadius, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 2.5;
         ctx.fill();
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(joystick.currX, joystick.currY, 22, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 212, 59, 0.85)";
-        ctx.strokeStyle = "#1a162b";
-        ctx.lineWidth = 3;
+        ctx.fillStyle = 'rgba(255, 212, 59, 0.88)';
+        ctx.strokeStyle = '#0b0914';
+        ctx.lineWidth = 2.5;
         ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
 
-      // =========================================================
-      // BOTÕES E EVENTOS DE UI
-      // =========================================================
+      // =======================================================================
+      // 🔘 EVENTOS DE UI E LOOP PRINCIPAL
+      // =======================================================================
       function startGame() {
         initAudio();
         resetGame();
-        startOverlay.classList.add("hidden");
-        gameOverOverlay.classList.add("hidden");
-        victoryOverlay.classList.add("hidden");
-        pauseOverlay.classList.add("hidden");
-        hud.style.display = "block";
-        gameState = "playing";
+        startOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        victoryOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        hud.style.display = 'block';
+        gameState = 'playing';
       }
 
       function togglePause() {
-        if (gameState === "playing") {
-          gameState = "paused";
-          pauseOverlay.classList.remove("hidden");
-        } else if (gameState === "paused") {
-          gameState = "playing";
-          pauseOverlay.classList.add("hidden");
+        if (gameState === 'playing') {
+          gameState = 'paused';
+          pauseOverlay.classList.remove('hidden');
+        } else if (gameState === 'paused') {
+          gameState = 'playing';
+          pauseOverlay.classList.add('hidden');
         }
       }
 
-      document.getElementById("playBtn").addEventListener("click", startGame);
-      document.getElementById("retryBtn").addEventListener("click", startGame);
-      document.getElementById("playAgainVicBtn").addEventListener("click", startGame);
-      document.getElementById("restartFromPauseBtn").addEventListener("click", startGame);
-      document.getElementById("pauseBtn").addEventListener("click", togglePause);
-      document.getElementById("resumeBtn").addEventListener("click", togglePause);
+      document.getElementById('playBtn').addEventListener('click', startGame);
+      document.getElementById('retryBtn').addEventListener('click', startGame);
+      document.getElementById('playAgainVicBtn').addEventListener('click', startGame);
+      document.getElementById('restartFromPauseBtn').addEventListener('click', startGame);
+      document.getElementById('pauseBtn').addEventListener('click', togglePause);
+      document.getElementById('resumeBtn').addEventListener('click', togglePause);
 
-      document.getElementById("menuFromGoBtn").addEventListener("click", () => {
-        gameOverOverlay.classList.add("hidden");
-        hud.style.display = "none";
-        startOverlay.classList.remove("hidden");
-        gameState = "menu";
+      document.getElementById('menuFromGoBtn').addEventListener('click', () => {
+        gameOverOverlay.classList.add('hidden');
+        hud.style.display = 'none';
+        startOverlay.classList.remove('hidden');
+        gameState = 'menu';
       });
 
-      document.getElementById("endlessBtn").addEventListener("click", () => {
+      document.getElementById('endlessBtn').addEventListener('click', () => {
         endlessMode = true;
-        victoryOverlay.classList.add("hidden");
-        gameState = "playing";
+        victoryOverlay.classList.add('hidden');
+        gameState = 'playing';
       });
 
-      // =========================================================
-      // LOOP PRINCIPAL (DELTA TIME CLAMPED PARA 60Hz / 144Hz)
-      // =========================================================
       let lastTime = performance.now();
-
       function gameLoop(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
-
         update(dt);
         render();
         requestAnimationFrame(gameLoop);
       }
 
       window.onload = () => {
-        generateArenaDecor();
         player = createPlayer();
         camera.x = player.x - viewW / 2;
         camera.y = player.y - viewH / 2;
