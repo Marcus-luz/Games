@@ -32,12 +32,22 @@ export class UIManager {
       bossHpFill: document.getElementById('bossHpFill'),
       bossSubtext: document.getElementById('bossSubtext'),
       staminaFill: document.getElementById('staminaFill'),
+      staminaLabel: document.getElementById('staminaLabel'),
       staminaState: document.getElementById('staminaState'),
       flashlightStatus: document.getElementById('flashlightStatus'),
       stunSkillBox: document.getElementById('stunSkillBox'),
       stunStatusText: document.getElementById('stunStatusText'),
       stunCooldownFill: document.getElementById('stunCooldownFill'),
       btnMute: document.getElementById('btnMute'),
+      btnPause: document.getElementById('btnPause'),
+      btnFullscreen: document.getElementById('btnFullscreen'),
+      btnCutsceneSkip: document.getElementById('btnCutsceneSkip'),
+      rotateHint: document.getElementById('rotateHint'),
+      btnMobInteract: document.getElementById('btnMobInteract'),
+      btnMobStun: document.getElementById('btnMobStun'),
+      btnMobStunLabel: document.getElementById('btnMobStunLabel'),
+      btnMobFlashlight: document.getElementById('btnMobFlashlight'),
+      btnMobShoot: document.getElementById('btnMobShoot'),
       pauseScreen: document.getElementById('pauseScreen'),
       endScreen: document.getElementById('endScreen'),
       endTag: document.getElementById('endTag'),
@@ -55,8 +65,21 @@ export class UIManager {
 
     this.paperPopupTimer = 0;
     this.whisperTimer = 0;
+    this.isTouchMode = false;
+    this.rotateHintDismissed = false;
 
     this._bindButtons();
+  }
+
+  setTouchMode(isTouch) {
+    this.isTouchMode = Boolean(isTouch);
+    document.body.classList.toggle('touch-mode', this.isTouchMode);
+    if (this.el.staminaLabel) {
+      this.el.staminaLabel.textContent = this.isTouchMode ? 'FÔLEGO' : 'FÔLEGO [SHIFT]';
+    }
+    if (this.el.btnCutsceneSkip) {
+      this.el.btnCutsceneSkip.textContent = this.isTouchMode ? 'PULAR ⏭' : 'PULAR [ESPAÇO] ⏭';
+    }
   }
 
   _bindButtons() {
@@ -98,6 +121,33 @@ export class UIManager {
       this.el.btnMute.textContent = muted ? '🔇' : '🔊';
       e.currentTarget.blur();
     });
+    this.el.btnPause?.addEventListener('click', (e) => {
+      this.handlers.onPause?.();
+      e.currentTarget.blur();
+    });
+    this.el.btnFullscreen?.addEventListener('click', (e) => {
+      this._toggleFullscreen();
+      e.currentTarget.blur();
+    });
+    this.el.btnCutsceneSkip?.addEventListener('click', () => {
+      this.handlers.onSkipCutscene?.();
+    });
+    document.getElementById('btnDismissRotate')?.addEventListener('click', () => {
+      this.rotateHintDismissed = true;
+      this.el.rotateHint?.classList.add('hidden');
+    });
+  }
+
+  _toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch?.(() => {});
+      } else {
+        document.exitFullscreen?.().catch?.(() => {});
+      }
+    } catch {
+      // Alguns navegadores iOS não suportam Fullscreen API
+    }
   }
 
   hideAllScreens() {
@@ -208,6 +258,9 @@ export class UIManager {
     this.el.crosshair.classList.remove('hidden');
     this.el.bossHud.classList.add('hidden');
     this.el.crosshair.classList.remove('armed');
+    if (this.el.rotateHint) {
+      this.el.rotateHint.classList.toggle('hidden', !this.isTouchMode || this.rotateHintDismissed);
+    }
   }
 
   showPause(visible) {
@@ -270,7 +323,9 @@ export class UIManager {
     if (ritualDone) {
       this.el.objectiveText.textContent = 'Elimine o Figue com a Arma do Ritual!';
     } else if (papersCollected >= 7) {
-      this.el.objectiveText.textContent = 'Siga o feixe vermelho e queime os papéis no Altar Central [E]';
+      this.el.objectiveText.textContent = this.isTouchMode
+        ? 'Siga o feixe vermelho e queime os papéis no Altar Central'
+        : 'Siga o feixe vermelho e queime os papéis no Altar Central [E]';
     } else {
       this.el.objectiveText.textContent = `Encontre os 7 papéis do Figue (${7 - papersCollected} restantes)`;
     }
@@ -307,12 +362,36 @@ export class UIManager {
       this.el.bossHud.classList.remove('hidden');
       const pct = Math.max(0, (bossHp / bossMaxHp) * 100);
       this.el.bossHpFill.style.width = `${pct}%`;
+      const shootVerb = this.isTouchMode ? 'Toque em ATIRAR' : 'Clique esquerdo para disparar';
       this.el.bossSubtext.textContent =
         bossHp > 0
-          ? `${bossHp} ${bossHp === 1 ? 'tiro restante' : 'tiros restantes'} — Clique esquerdo para disparar`
+          ? `${bossHp} ${bossHp === 1 ? 'tiro restante' : 'tiros restantes'} — ${shootVerb}`
           : 'O Figue está caindo...';
     } else {
       this.el.bossHud.classList.add('hidden');
+    }
+
+    // Atualiza botões táteis mobile
+    if (this.el.btnMobShoot) {
+      this.el.btnMobShoot.classList.toggle('hidden', !hasWeapon);
+    }
+    if (this.el.btnMobInteract) {
+      this.el.btnMobInteract.classList.toggle('highlighted', Boolean(interactText));
+    }
+    if (this.el.btnMobFlashlight) {
+      this.el.btnMobFlashlight.classList.toggle('active', flashlightOn);
+    }
+    if (this.el.btnMobStun && this.el.btnMobStunLabel) {
+      if (figueStunRemaining > 0.05) {
+        this.el.btnMobStun.className = 'mob-circle-btn mob-stun active';
+        this.el.btnMobStunLabel.textContent = `${figueStunRemaining.toFixed(1)}s`;
+      } else if (stunCooldown > 0.05) {
+        this.el.btnMobStun.className = 'mob-circle-btn mob-stun cooldown';
+        this.el.btnMobStunLabel.textContent = `${Math.ceil(stunCooldown)}s`;
+      } else {
+        this.el.btnMobStun.className = 'mob-circle-btn mob-stun ready';
+        this.el.btnMobStunLabel.textContent = 'CLARÃO';
+      }
     }
 
     if (interactText) {

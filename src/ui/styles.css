@@ -17,6 +17,9 @@
   margin: 0;
   padding: 0;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -24,6 +27,8 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   background: var(--bg-dark);
   color: var(--text-main);
   font-family: var(--font-ui);
@@ -36,6 +41,7 @@ canvas {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
 }
 
 .hidden {
@@ -67,6 +73,9 @@ canvas {
 .menu-card,
 .panel-card {
   width: min(540px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
@@ -277,6 +286,18 @@ canvas {
   margin-bottom: 18px;
 }
 
+.controls-mobile-note {
+  background: rgba(80, 175, 255, 0.08);
+  border: 1px solid rgba(110, 200, 255, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #d4e8f8;
+  text-align: left;
+}
+
 /* =========================================================
    PRÓLOGO (MÁQUINA DE ESCREVER SOBRE A CENA 3D AO VIVO)
    ========================================================= */
@@ -439,6 +460,25 @@ canvas {
   font-size: 0.82rem;
   color: rgba(235, 228, 220, 0.72);
   letter-spacing: 0.08em;
+}
+
+.cutscene-skip-btn {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 20, 28, 0.78);
+  color: #f3ebe0;
+  font-family: var(--font-typewriter);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cutscene-skip-btn:active {
+  transform: scale(0.96);
+  background: rgba(217, 30, 50, 0.55);
 }
 
 .cracked-glass {
@@ -861,4 +901,373 @@ canvas {
   font-size: 0.86rem;
   color: #d6cec4;
   line-height: 1.6;
+}
+
+/* =========================================================
+   CONTROLES MOBILE (DUAL-THUMB TOUCH) & SAFE AREAS
+   ========================================================= */
+.hud-top-left {
+  top: max(14px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.hud-top-right {
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.hud-bottom-left {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 17;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.touch-look-zone {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.mobile-left-cluster {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.joy-base {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: rgba(14, 18, 28, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joy-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, rgba(255, 240, 224, 0.85), rgba(165, 175, 195, 0.48));
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.mob-pill-btn {
+  pointer-events: auto;
+  touch-action: none;
+  appearance: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 16, 26, 0.62);
+  color: #e6eef8;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.mob-pill-btn.active {
+  background: rgba(65, 155, 255, 0.45);
+  border-color: rgba(145, 215, 255, 0.92);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(85, 185, 255, 0.45);
+}
+
+.mobile-right-cluster {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mob-secondary-row {
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.mob-circle-btn {
+  pointer-events: auto;
+  touch-action: none;
+  appearance: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 15, 24, 0.62);
+  color: #f4eee6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+.mob-circle-btn:active {
+  transform: scale(0.92);
+}
+
+.mob-circle-btn .mob-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.mob-circle-btn .mob-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.mob-interact.highlighted {
+  width: 72px;
+  height: 72px;
+  background: rgba(210, 145, 36, 0.65);
+  border-color: rgba(255, 224, 130, 0.95);
+  box-shadow: 0 0 22px rgba(245, 185, 91, 0.65);
+  animation: mobPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes mobPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.mob-stun.ready {
+  border-color: rgba(120, 220, 255, 0.85);
+  background: rgba(18, 48, 72, 0.72);
+  box-shadow: 0 0 16px rgba(90, 200, 255, 0.35);
+}
+
+.mob-stun.active {
+  border-color: rgba(255, 212, 92, 0.95);
+  background: rgba(110, 74, 14, 0.82);
+  box-shadow: 0 0 20px rgba(255, 198, 72, 0.55);
+}
+
+.mob-stun.cooldown {
+  opacity: 0.65;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.mob-flash.active {
+  border-color: rgba(255, 232, 168, 0.82);
+  background: rgba(66, 56, 26, 0.68);
+}
+
+.mob-shoot {
+  width: 76px;
+  height: 76px;
+  background: radial-gradient(circle at 35% 35%, rgba(235, 42, 62, 0.86), rgba(130, 14, 26, 0.85));
+  border-color: rgba(255, 140, 148, 0.92);
+  box-shadow: 0 0 24px rgba(235, 36, 56, 0.6);
+}
+
+/* Aviso discreto de orientação retrato */
+.rotate-hint {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  pointer-events: auto;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(12, 16, 26, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.72rem;
+  color: #e4ddd4;
+  white-space: nowrap;
+}
+
+.rotate-hint button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #b8b0a6;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* =========================================================
+   ADAPTAÇÃO DO HUD EM MODO TOUCH & TELAS PEQUENAS
+   ========================================================= */
+body.touch-mode .esc-hint,
+body.touch-mode #lockHint,
+body.touch-mode #flashlightStatus,
+body.touch-mode #stunSkillBox {
+  display: none !important;
+}
+
+body.touch-mode .hud-bottom-left {
+  bottom: auto;
+  top: calc(max(14px, env(safe-area-inset-top)) + 92px);
+  left: max(16px, env(safe-area-inset-left));
+  width: 158px;
+}
+
+@media (orientation: portrait) and (max-width: 720px) {
+  body.touch-mode .rotate-hint:not(.hidden) {
+    display: flex;
+  }
+}
+
+@media (max-width: 920px), (max-height: 540px) {
+  .menu-card,
+  .panel-card {
+    padding: 18px 20px;
+  }
+
+  .portrait-wrap {
+    width: 78px;
+    height: 78px;
+    margin-bottom: 10px;
+  }
+
+  .game-title {
+    font-size: clamp(1.9rem, 5.5vw, 2.7rem);
+    margin-bottom: 8px;
+  }
+
+  .menu-synopsis,
+  .panel-sub {
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+  }
+
+  .btn {
+    padding: 11px 16px;
+    font-size: 0.84rem;
+  }
+
+  .prologue-box {
+    padding: 20px 22px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .prologue-text {
+    font-size: 0.92rem;
+    min-height: 78px;
+    line-height: 1.55;
+  }
+
+  .hud-top-left {
+    max-width: 62vw;
+    gap: 4px;
+  }
+
+  .survivor-tag {
+    font-size: 0.68rem;
+  }
+
+  .objective-text {
+    font-size: 0.82rem;
+  }
+
+  .pill {
+    font-size: 0.68rem;
+    padding: 4px 8px;
+  }
+
+  .boss-hud {
+    top: max(10px, env(safe-area-inset-top));
+    width: min(290px, 52vw);
+    padding: 6px 10px;
+  }
+
+  .boss-title {
+    font-size: 1.05rem;
+  }
+
+  .boss-subtext {
+    font-size: 0.66rem;
+  }
+
+  .paper-popup {
+    bottom: auto;
+    top: 22%;
+    padding: 12px 16px;
+  }
+
+  .paper-phrase {
+    font-size: 0.92rem;
+  }
+
+  .interact-prompt {
+    top: 44%;
+    font-size: 0.78rem;
+    padding: 7px 12px;
+    max-width: 82vw;
+    text-align: center;
+  }
+
+  .joy-base {
+    width: 108px;
+    height: 108px;
+  }
+
+  .joy-knob {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mob-circle-btn {
+    width: 58px;
+    height: 58px;
+  }
+
+  .mob-interact.highlighted {
+    width: 66px;
+    height: 66px;
+  }
+
+  .mob-shoot {
+    width: 68px;
+    height: 68px;
+  }
+
+  .controls-grid {
+    gap: 7px;
+  }
+
+  .control-item {
+    padding: 7px 9px;
+  }
 }

@@ -4,6 +4,7 @@ import './ui/styles.css';
 import { GAME_CONFIG } from './config/gameConfig.js';
 import { Engine } from './core/Engine.js';
 import { InputManager } from './core/InputManager.js';
+import { TouchControls } from './core/TouchControls.js';
 import { AudioEngine } from './core/AudioEngine.js';
 import { ProceduralTextures } from './world/Textures.js';
 import { ForestMap } from './world/ForestMap.js';
@@ -55,6 +56,8 @@ class GameApp {
       onStartStory: () => this.startPrologue(),
       onStartForest: () => this.startGameplay(),
       onPrologueComplete: () => this.startCutscene(),
+      onSkipCutscene: () => this.startGameplay(),
+      onPause: () => this.pauseGameplay(),
       onResume: () => this.resumeGameplay(),
       onReturnToMenu: () => this.returnToMenu(),
       onToggleMute: () => this.audio.toggleMute(),
@@ -78,12 +81,25 @@ class GameApp {
       onSkip: () => this._handleSkip(),
       onEscape: () => this._handleEscape(),
       onPointerLockChange: (locked) => this._handlePointerLockChange(locked),
+      onTouchModeDetected: (isTouch) => {
+        this.ui.setTouchMode(isTouch);
+        this.ui.setLockHint(false);
+        this.touchControls?.setVisible(this.state === STATE.PLAYING && isTouch);
+      },
       onCanvasClickUnlocked: (e) => {
-        if (this.state === STATE.PLAYING && e.target === this.engine.renderer.domElement) {
+        if (this.state === STATE.PLAYING && !this.input.isTouchDevice && e.target === this.engine.renderer.domElement) {
           this.input.requestPointerLock();
         }
       },
     });
+
+    this.touchControls = new TouchControls(this.input, {
+      onInteract: () => this._handleInteract(),
+      onFlashlight: () => this._handleFlashlightToggle(),
+      onStun: () => this._handleStun(),
+      onShoot: () => this._handleShoot(),
+    });
+    this.ui.setTouchMode(this.input.isTouchDevice);
 
     // Pré-compila todos os shaders antes de iniciar o loop (zero travamento em jogo)
     this.engine.precompile();
@@ -98,6 +114,7 @@ class GameApp {
     this.cutscene.stop();
     this.audio.stopVictoryMusic();
     this.input.exitPointerLock();
+    this.touchControls.setVisible(false);
     this.figue.hide();
     this.forestMap.reset();
     this.ritualAltar.reset();
@@ -144,26 +161,35 @@ class GameApp {
     this.engine.lights.farolCutscene.intensity = 0;
 
     this.ui.showGameplayHUD();
-    this.input.requestPointerLock();
+    this.touchControls.setVisible(this.input.isTouchDevice);
+    if (!this.input.isTouchDevice) {
+      this.input.requestPointerLock();
+    } else {
+      this.ui.setLockHint(false);
+    }
   }
 
   resumeGameplay() {
     if (this.state !== STATE.PAUSED) return;
     this.state = STATE.PLAYING;
     this.ui.showPause(false);
-    this.input.requestPointerLock();
+    this.touchControls.setVisible(this.input.isTouchDevice);
+    if (!this.input.isTouchDevice) {
+      this.input.requestPointerLock();
+    }
   }
 
   pauseGameplay() {
     if (this.state !== STATE.PLAYING) return;
     this.state = STATE.PAUSED;
     this.input.exitPointerLock();
+    this.touchControls.setVisible(false);
     this.ui.setLockHint(false);
     this.ui.showPause(true);
   }
 
   _handlePointerLockChange(locked) {
-    if (this.state === STATE.PLAYING) {
+    if (this.state === STATE.PLAYING && !this.input.isTouchDevice) {
       this.ui.setLockHint(!locked);
     } else {
       this.ui.setLockHint(false);
@@ -257,6 +283,7 @@ class GameApp {
     this.state = STATE.JUMPSCARE;
     this.jumpscareTimer = 1.15;
     this.input.exitPointerLock();
+    this.touchControls.setVisible(false);
     this.audio.playJumpscare();
     this.ui.showJumpscare(true);
     this.engine.triggerDamageFlash(0.9);
@@ -310,6 +337,7 @@ class GameApp {
     if (deathFinished) {
       this.state = STATE.VICTORY;
       this.input.exitPointerLock();
+      this.touchControls.setVisible(false);
       this.ui.showEndScreen({
         victory: true,
         papersCollected: this.papersCollected,
@@ -360,18 +388,22 @@ class GameApp {
       this.whisperTimer = Math.max(7, 16 - this.papersCollected * 1.1) + Math.random() * 5;
     }
 
-    // Prompt contextual de interação ([E])
+    // Prompt contextual de interação ([E] no PC / toque em PEGAR no celular)
     let interactText = '';
     const nearPaper = this.forestMap.getNearestPaper(this.player.position);
     if (nearPaper) {
-      interactText = `[E] Pegar papel #${nearPaper.index + 1} — ${nearPaper.landmarkName}`;
+      interactText = this.input.isTouchDevice
+        ? `Toque em ✋ PEGAR — Papel #${nearPaper.index + 1} (${nearPaper.landmarkName})`
+        : `[E] Pegar papel #${nearPaper.index + 1} — ${nearPaper.landmarkName}`;
     } else if (
       !this.ritualDone &&
       this.ritualAltar.isPlayerInRange(this.player.position)
     ) {
       interactText =
         this.papersCollected >= GAME_CONFIG.world.totalPapers
-          ? '[E] QUEIMAR OS 7 PAPÉIS E CONJURAR A ARMA DO RITUAL'
+          ? this.input.isTouchDevice
+            ? 'Toque em ✋ PEGAR para QUEIMAR os 7 papéis no Altar!'
+            : '[E] QUEIMAR OS 7 PAPÉIS E CONJURAR A ARMA DO RITUAL'
           : `Altar Central — Faltam ${GAME_CONFIG.world.totalPapers - this.papersCollected} papéis`;
     }
 

@@ -226,11 +226,12 @@ export class Player {
     this.yaw -= dx;
     this.pitch = THREE.MathUtils.clamp(this.pitch - dy, -1.32, 1.32);
 
-    // Movimento WASD
+    // Movimento WASD + joystick analógico mobile
     const { forward, right } = input.getMoveAxes();
-    const isMoving = forward !== 0 || right !== 0;
+    const moveMag = Math.min(1, Math.hypot(forward, right));
+    const isMoving = moveMag > 0.05;
 
-    const wantsSprint = input.isSprinting() && forward > 0 && !this.exhausted;
+    const wantsSprint = input.isSprinting() && forward > 0.25 && !this.exhausted;
     const isSprinting = isMoving && wantsSprint && this.stamina > 0;
 
     if (isSprinting) {
@@ -262,7 +263,7 @@ export class Player {
         .addScaledVector(this._forward, forward)
         .addScaledVector(this._right, right)
         .normalize()
-        .multiplyScalar(speed * dt);
+        .multiplyScalar(speed * moveMag * dt);
 
       this.position.add(this._moveVec);
       forestMap.resolveCollision(this.position, GAME_CONFIG.player.radius);

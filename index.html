@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06070b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>O Ritual do Figue — Terror em 1ª Pessoa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +40,7 @@
     </div>
     <div id="cutsceneSubtitle" class="cutscene-subtitle hidden"></div>
     <div class="letterbox bottom">
-      <span class="cutscene-hint">Pressione <b>ESPAÇO</b> para pular</span>
+      <button id="btnCutsceneSkip" class="cutscene-skip-btn" type="button">PULAR [ESPAÇO] ⏭</button>
     </div>
   </div>
 
@@ -72,13 +76,15 @@
     </div>
 
     <div class="hud-top-right">
-      <button id="btnMute" class="icon-btn" title="Ligar/Desligar áudio">🔊</button>
+      <button id="btnFullscreen" class="icon-btn" type="button" title="Tela cheia">⛶</button>
+      <button id="btnMute" class="icon-btn" type="button" title="Ligar/Desligar áudio">🔊</button>
+      <button id="btnPause" class="icon-btn" type="button" title="Pausar (ESC)">⏸</button>
       <span class="esc-hint">ESC: Pausa</span>
     </div>
 
     <div class="hud-bottom-left">
       <div class="stamina-header">
-        <span>FÔLEGO [SHIFT]</span>
+        <span id="staminaLabel">FÔLEGO [SHIFT]</span>
         <span id="staminaState" class="stamina-state"></span>
       </div>
       <div class="stamina-track">
@@ -90,6 +96,45 @@
         <div class="stun-bar-track">
           <div id="stunCooldownFill" class="stun-bar-fill"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Aviso opcional para girar o celular em retrato -->
+    <div id="rotateHint" class="rotate-hint hidden">
+      <span>↻ Melhor experiência na horizontal</span>
+      <button id="btnDismissRotate" type="button" aria-label="Fechar aviso">✕</button>
+    </div>
+  </div>
+
+  <!-- Controles Touch (Mobile / Tablet) -->
+  <div id="mobileControls" class="mobile-controls hidden">
+    <div id="touchLookZone" class="touch-look-zone" aria-label="Área para girar câmera"></div>
+
+    <div class="mobile-left-cluster">
+      <button id="btnMobSprint" class="mob-pill-btn" type="button">🏃 CORRER</button>
+      <div id="joyBase" class="joy-base" aria-label="Joystick de movimento">
+        <div id="joyKnob" class="joy-knob"></div>
+      </div>
+    </div>
+
+    <div class="mobile-right-cluster">
+      <button id="btnMobShoot" class="mob-circle-btn mob-shoot hidden" type="button">
+        <span class="mob-icon">🔥</span>
+        <span class="mob-label">ATIRAR</span>
+      </button>
+      <button id="btnMobInteract" class="mob-circle-btn mob-interact" type="button">
+        <span class="mob-icon">✋</span>
+        <span class="mob-label">PEGAR</span>
+      </button>
+      <div class="mob-secondary-row">
+        <button id="btnMobStun" class="mob-circle-btn mob-stun ready" type="button">
+          <span class="mob-icon">⚡</span>
+          <span id="btnMobStunLabel" class="mob-label">CLARÃO</span>
+        </button>
+        <button id="btnMobFlashlight" class="mob-circle-btn mob-flash active" type="button">
+          <span class="mob-icon">🔦</span>
+          <span class="mob-label">LUZ</span>
+        </button>
       </div>
     </div>
   </div>
@@ -134,6 +179,9 @@
         <div class="control-item"><b>Clique Esq.</b><span>Disparar Arma do Ritual</span></div>
         <div class="control-item"><b>Espaço</b><span>Pular cutscene / prólogo</span></div>
         <div class="control-item"><b>ESC</b><span>Pausar o jogo</span></div>
+      </div>
+      <div class="controls-mobile-note">
+        <b>📱 No Celular (Touch):</b> use o <b>joystick esquerdo</b> para andar, arraste o <b>lado direito da tela</b> para olhar e toque nos botões <b>🏃 Correr</b>, <b>✋ Pegar/Ritual</b>, <b>⚡ Clarão (5s)</b>, <b>🔦 Luz</b> e <b>🔥 Atirar</b>.
       </div>
       <p class="controls-tip">
         Dica: a cada papel coletado, uma vela acende no <b>Altar Central</b> e o Figue fica mais rápido. Ao completar <b>7/7</b>, siga o feixe vermelho no céu!

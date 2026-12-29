@@ -90,16 +90,18 @@ const HorrorVHSShader = {
 export class Engine {
   constructor(container) {
     this.container = container;
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    this.isMobile = this._detectMobile();
+    this.width = this._getViewportWidth();
+    this.height = this._getViewportHeight();
 
-    // Renderer configurado para atmosfera noturna legível + alta performance
+    // Renderer configurado para atmosfera noturna legível + alta performance (desktop e mobile)
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
       powerPreference: 'high-performance',
       stencil: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    const maxDpr = this.isMobile ? 1.25 : 1.75;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.setSize(this.width, this.height);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.42;
@@ -135,8 +137,10 @@ export class Engine {
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
 
+    const bloomW = this.isMobile ? Math.max(128, Math.floor(this.width * 0.5)) : this.width;
+    const bloomH = this.isMobile ? Math.max(128, Math.floor(this.height * 0.5)) : this.height;
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(this.width, this.height),
+      new THREE.Vector2(bloomW, bloomH),
       0.58, // strength
       0.48, // radius
       0.78  // threshold (preserva nitidez de objetos iluminados pela lanterna)
@@ -150,6 +154,22 @@ export class Engine {
     this._stunFlash = 0;
     this._onResize = this._handleResize.bind(this);
     window.addEventListener('resize', this._onResize);
+    window.addEventListener('orientationchange', this._onResize);
+    window.visualViewport?.addEventListener('resize', this._onResize);
+  }
+
+  _detectMobile() {
+    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+    const uaMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    return coarse || uaMobile || (window.innerWidth <= 920 && (navigator.maxTouchPoints || 0) > 0);
+  }
+
+  _getViewportWidth() {
+    return Math.max(1, Math.round(window.visualViewport?.width || window.innerWidth));
+  }
+
+  _getViewportHeight() {
+    return Math.max(1, Math.round(window.visualViewport?.height || window.innerHeight));
   }
 
   _buildNightSky() {
@@ -193,11 +213,13 @@ export class Engine {
     const hemi = new THREE.HemisphereLight(0x7496d6, 0x263226, 1.05);
     this.scene.add(hemi);
 
+    const shadowRes = this.isMobile ? 512 : 1024;
+
     // Luar direcional frio com sombras macias
     const moon = new THREE.DirectionalLight(0xa6c4ff, 0.92);
     moon.position.set(36, 58, -42);
     moon.castShadow = true;
-    moon.shadow.mapSize.set(1024, 1024);
+    moon.shadow.mapSize.set(shadowRes, shadowRes);
     moon.shadow.camera.near = 10;
     moon.shadow.camera.far = 160;
     const d = 66;
@@ -213,7 +235,7 @@ export class Engine {
     lanterna.position.set(0.18, -0.12, 0.12);
     lanterna.target.position.set(0, -0.08, -12);
     lanterna.castShadow = true;
-    lanterna.shadow.mapSize.set(1024, 1024);
+    lanterna.shadow.mapSize.set(shadowRes, shadowRes);
     lanterna.shadow.camera.near = 0.35;
     lanterna.shadow.camera.far = 84;
     lanterna.shadow.bias = -0.0004;
@@ -305,17 +327,21 @@ export class Engine {
   }
 
   _handleResize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    this.width = this._getViewportWidth();
+    this.height = this._getViewportHeight();
     this.camera.aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height);
     this.composer.setSize(this.width, this.height);
-    this.bloomPass.setSize(this.width, this.height);
+    const bloomW = this.isMobile ? Math.max(128, Math.floor(this.width * 0.5)) : this.width;
+    const bloomH = this.isMobile ? Math.max(128, Math.floor(this.height * 0.5)) : this.height;
+    this.bloomPass.setSize(bloomW, bloomH);
   }
 
   dispose() {
     window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('orientationchange', this._onResize);
+    window.visualViewport?.removeEventListener('resize', this._onResize);
     this.renderer.dispose();
   }
 }

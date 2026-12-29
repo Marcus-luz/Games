@@ -18,6 +18,15 @@ export class AudioEngine {
     this.muted = false;
     this.victoryAudio = new Audio(GAME_CONFIG.assets.victoryAudio);
     this.victoryAudio.preload = 'auto';
+
+    // Desbloqueio automático de áudio no primeiro toque/clique (iOS Safari / Android Chrome)
+    const unlock = () => {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    };
+    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('pointerdown', unlock, { passive: true });
   }
 
   init() {
