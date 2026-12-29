@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RUN THE FIGUE AND KILL THE FIGUE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD PRINCIPAL -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="stat-row">
+        <span class="stat-label">HP</span>
+        <div class="bar-track hp-track"><div id="hpFill" class="bar-fill hp-fill"></div></div>
+        <span id="hpText" class="stat-value">100/100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">ZOEIRA</span>
+        <div class="bar-track ult-track"><div id="ultFill" class="bar-fill ult-fill"></div></div>
+        <span id="ultText" class="stat-value">0%</span>
+      </div>
+      <div class="abilities-row">
+        <span id="dashBadge" class="pill ready">💨 DASH [ESPAÇO]</span>
+        <span id="ultBadge" class="pill">🔥 ULT [E]</span>
+      </div>
+      <div id="weaponBar" class="weapons-row"></div>
+    </div>
+
+    <div class="hud-right">
+      <div id="phaseBadge" class="phase-badge">ONDA 1 • HORDA</div>
+      <div id="timerText" class="timer-text">00:00</div>
+      <div class="mini-stats">
+        <span>💀 <b id="killsText">0</b></span>
+        <span>⭐ NV <b id="levelText">1</b></span>
+      </div>
+      <div class="xp-track"><div id="xpFill" class="xp-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- HUD DO DUELO SOLO (BOSS) -->
+  <div id="bossHud" class="hidden">
+    <div class="boss-title-row">
+      <span id="bossName">👑 MEGA FIGUE</span>
+      <span id="bossPhaseTag" class="boss-phase-tag">FASE 1 • TRANQUILO</span>
+    </div>
+    <div class="boss-hp-track">
+      <div id="bossHpFill" class="boss-hp-fill"></div>
+      <div class="boss-divider" style="left: 30%;"></div>
+      <div class="boss-divider" style="left: 65%;"></div>
+    </div>
+    <div id="bossTauntBanner" class="boss-taunt"></div>
+  </div>
+
+  <!-- AVISO DRAMÁTICO DE TRANSIÇÃO -->
+  <div id="alertBanner" class="alert-banner hidden"></div>
+
+  <!-- TELA INICIAL -->
+  <div id="startScreen" class="overlay">
+    <div class="card menu-card">
+      <div class="badge-top">EDIÇÃO DUELO SOLO 1v1 • ECS ENGINE</div>
+      <h1>RUN THE FIGUE<br /><span>AND KILL THE FIGUE</span></h1>
+      <p class="subtitle">
+        Sobreviva às ondas de Mini-Figues, evolua suas armas zoadas e enfrente o
+        <b>Mega Figue</b> num X1 insano de 3 fases!
+      </p>
+
+      <div class="controls-grid">
+        <div><b>WASD / Setas</b><br />Mover</div>
+        <div><b>Espaço / Shift</b><br />Dash (esquiva)</div>
+        <div><b>Tecla E</b><br />Ult Zoeira</div>
+        <div><b>Ataques</b><br />Automáticos</div>
+      </div>
+
+      <div class="btn-group">
+        <button id="btnPlayFull" class="btn btn-primary">▶ JOGAR COMPLETO (Horda → X1)</button>
+        <button id="btnPlayBoss" class="btn btn-danger">⚔️ IR DIRETO PRO X1 (Boss Solo)</button>
+        <button id="btnOpenCustom" class="btn btn-secondary">🎭 Personalizar Fotos, Frases e Áudio</button>
+      </div>
+
+      <div id="bestRecord" class="record-line"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PERSONALIZAÇÃO -->
+  <div id="customModal" class="overlay hidden">
+    <div class="card modal-card">
+      <h2>🎭 Modo Zoeira</h2>
+      <p class="modal-hint">Por padrão usa <code>assets/os_figue.png</code> e <code>assets/O_Boss.png</code>. Você pode testar trocas ao vivo aqui:</p>
+
+      <label class="field">
+        <span>Foto dos Mini-Figues</span>
+        <input id="inputMiniImg" type="file" accept="image/*" />
+      </label>
+
+      <label class="field">
+        <span>Foto do Mega Figue (Boss)</span>
+        <input id="inputBossImg" type="file" accept="image/*" />
+      </label>
+
+      <label class="field">
+        <span>Áudio curto do Figue (MP3 / OGG / WAV)</span>
+        <input id="inputAudio" type="file" accept="audio/*" />
+      </label>
+
+      <label class="field">
+        <span>Frases de ataque / falas do Boss (uma por linha)</span>
+        <textarea id="inputPhrases" rows="5"></textarea>
+      </label>
+
+      <div class="btn-row">
+        <button id="btnSaveCustom" class="btn btn-primary">Salvar</button>
+        <button id="btnCloseCustom" class="btn btn-secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LEVEL UP -->
+  <div id="levelUpModal" class="overlay hidden">
+    <div class="card level-card">
+      <div class="badge-top">SUBIU DE NÍVEL!</div>
+      <h2>ESCOLHA SEU UPGRADE</h2>
+      <div id="upgradeChoices" class="upgrades-grid"></div>
+    </div>
+  </div>
+
+  <!-- TELA FINAL (VITÓRIA / DERROTA) -->
+  <div id="endScreen" class="overlay hidden">
+    <div class="card menu-card">
+      <div id="endBadge" class="badge-top">FIM DE JOGO</div>
+      <h1 id="endTitle">VOCÊ FOI FIGUEADO</h1>
+      <p id="endQuote" class="end-quote"></p>
+      <div id="endStats" class="end-stats"></div>
+      <div class="btn-group">
+        <button id="btnRestartFull" class="btn btn-primary">🔁 Jogar Completo de Novo</button>
+        <button id="btnRestartBoss" class="btn btn-danger">⚔️ Revanche no X1 Solo</button>
+        <button id="btnBackMenu" class="btn btn-secondary">🏠 Menu Inicial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLES MOBILE -->
+  <div id="mobileControls" class="mobile-controls hidden">
+    <div id="joyBase" class="joy-base">
+      <div id="joyKnob" class="joy-knob"></div>
+    </div>
+    <div class="mobile-actions">
+      <button id="btnMobileDash" class="mob-btn mob-dash">💨<br />DASH</button>
+      <button id="btnMobileUlt" class="mob-btn mob-ult">🔥<br />ULT</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
