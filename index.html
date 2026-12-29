@@ -1,25 +1,195 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Run the Figue 3D</title>
-<link rel="stylesheet" href="css/jogo.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>O Ritual do Figue — Terror em 1ª Pessoa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-<div id="hud"></div>
-<div id="mira" class="oculto"></div>
-<img id="perto" class="oculto" src="assets/O_Boss.png" alt="">
-<div id="fala" class="oculto"></div>
-<div id="dano"></div>
-<button id="mudo" aria-label="Ligar ou desligar o som">🔊</button>
-<div id="tela">
-  <img src="assets/O_Boss.png" alt="Figue">
-  <h1 id="titulo">Run the Figue</h1>
-  <p id="texto">Fuja, junte moedas e pegue café para o modo turbo. Na chegada, vire e acerte 3 tiros no Figue (e nas bolas que ele joga).<br>Setas/WASD ou deslize o dedo: trocar de pista, pular e abaixar.</p>
-  <button id="btn">Correr</button>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="js/jogo.js"></script>
+  <div id="app"></div>
+
+  <!-- Overlay de vidro trincado (cutscene de colisão) -->
+  <div id="crackedGlass" class="cracked-glass hidden" aria-hidden="true">
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="none">
+      <g stroke="rgba(230,240,255,0.85)" fill="none" stroke-linecap="round">
+        <path d="M500 285 L120 40 M500 285 L40 240 M500 285 L95 520 M500 285 L360 590 M500 285 L680 580 M500 285 L940 470 M500 285 L970 190 M500 285 L760 25 M500 285 L460 12" stroke-width="3.2" />
+        <path d="M350 185 L270 10 M290 255 L180 390 M620 220 L840 120 M660 350 L820 490 M420 415 L240 560 M540 165 L620 45" stroke-width="1.8" opacity="0.8" />
+        <polygon points="445,250 510,225 565,260 550,330 480,350 430,310" stroke-width="2.2" opacity="0.75" />
+        <polygon points="370,210 505,160 635,220 620,375 470,415 350,340" stroke-width="1.5" opacity="0.55" />
+        <circle cx="500" cy="285" r="24" stroke-width="3.6" fill="rgba(215,230,250,0.18)" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Overlay de Jumpscare -->
+  <div id="jumpscare" class="jumpscare hidden" aria-hidden="true">
+    <img src="./assets/O_Boss.png" alt="Figue" />
+  </div>
+
+  <!-- Overlay cinematográfico da Cutscene -->
+  <div id="cutsceneOverlay" class="cutscene-overlay hidden">
+    <div class="letterbox top">
+      <span class="rec-indicator"><i class="rec-dot"></i> REC • 03:14 — KM 47 • ESTRADA VELHA</span>
+    </div>
+    <div id="cutsceneSubtitle" class="cutscene-subtitle hidden"></div>
+    <div class="letterbox bottom">
+      <span class="cutscene-hint">Pressione <b>ESPAÇO</b> para pular</span>
+    </div>
+  </div>
+
+  <!-- Mira central e prompts em jogo -->
+  <div id="crosshair" class="crosshair hidden"></div>
+  <div id="interactPrompt" class="interact-prompt hidden"></div>
+  <div id="whisperText" class="whisper-text hidden"></div>
+  <div id="lockHint" class="lock-hint hidden">Clique na tela para retomar o controle da câmera</div>
+
+  <!-- Popup de leitura de papel -->
+  <div id="paperPopup" class="paper-popup hidden">
+    <div id="paperMeta" class="paper-meta">PAPEL 1 / 7</div>
+    <p id="paperPhrase" class="paper-phrase"></p>
+  </div>
+
+  <!-- HUD em jogo -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <div class="survivor-tag">SOBREVIVENTE: <b>THAIAN</b></div>
+      <div id="objectiveText" class="objective-text">Encontre os 7 papéis do Figue</div>
+      <div class="hud-pills">
+        <span id="papersCounter" class="pill">📜 Papéis: 0 / 7</span>
+        <span id="aggressionBadge" class="pill calma">👁️ Figue: Espreitando</span>
+      </div>
+    </div>
+
+    <div id="bossHud" class="boss-hud hidden">
+      <div class="boss-title">FIGUE — CAÇADA FINAL</div>
+      <div class="boss-bar-track">
+        <div id="bossHpFill" class="boss-bar-fill"></div>
+      </div>
+      <div id="bossSubtext" class="boss-subtext">6 tiros restantes — Use a Arma do Ritual!</div>
+    </div>
+
+    <div class="hud-top-right">
+      <button id="btnMute" class="icon-btn" title="Ligar/Desligar áudio">🔊</button>
+      <span class="esc-hint">ESC: Pausa</span>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="stamina-header">
+        <span>FÔLEGO [SHIFT]</span>
+        <span id="staminaState" class="stamina-state"></span>
+      </div>
+      <div class="stamina-track">
+        <div id="staminaFill" class="stamina-fill"></div>
+      </div>
+      <div id="flashlightStatus" class="flashlight-status">🔦 Lanterna [F]: Ligada</div>
+      <div id="stunSkillBox" class="stun-skill ready">
+        <div id="stunStatusText" class="stun-skill-text">⚡ Clarão [Q / Dir.]: PRONTO</div>
+        <div class="stun-bar-track">
+          <div id="stunCooldownFill" class="stun-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 1: MENU PRINCIPAL -->
+  <div id="menuScreen" class="overlay menu-overlay">
+    <div class="menu-card">
+      <div class="portrait-wrap">
+        <img src="./assets/O_Boss.png" alt="O Figue" class="boss-portrait" />
+        <div class="portrait-glow"></div>
+      </div>
+      <div class="eyebrow">TERROR EM PRIMEIRA PESSOA • 3D</div>
+      <h1 class="game-title">O RITUAL DO FIGUE</h1>
+      <p class="menu-synopsis">
+        <b>Thaian</b> ficou preso na floresta noturna após o ataque na estrada velha.
+        Colete os <b>7 papéis</b> do Figue, queime-os no <b>Altar Central</b> para conjurar a
+        <b>Arma do Ritual</b> e sobreviva à caçada final.
+      </p>
+
+      <div class="menu-actions">
+        <button id="btnStartStory" class="btn btn-crimson">INICIAR HISTÓRIA</button>
+        <button id="btnStartForest" class="btn btn-outline">IR DIRETO PARA A FLORESTA</button>
+        <button id="btnOpenControls" class="btn btn-ghost">CONTROLES</button>
+      </div>
+
+      <a href="./classico.html" class="classic-link">← Jogar modo clássico 2D</a>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONTROLES -->
+  <div id="controlsModal" class="overlay modal-overlay hidden">
+    <div class="panel-card">
+      <div class="eyebrow">GUIA DE SOBREVIVÊNCIA</div>
+      <h2>CONTROLES</h2>
+      <div class="controls-grid">
+        <div class="control-item"><b>W A S D</b><span>Mover Thaian</span></div>
+        <div class="control-item"><b>Mouse</b><span>Olhar ao redor</span></div>
+        <div class="control-item"><b>Shift</b><span>Correr (consome fôlego)</span></div>
+        <div class="control-item"><b>E</b><span>Pegar papel / Ativar Ritual</span></div>
+        <div class="control-item"><b>F</b><span>Ligar / Desligar lanterna</span></div>
+        <div class="control-item"><b>Q / Clique Dir.</b><span>Clarão Atordoante (5s)</span></div>
+        <div class="control-item"><b>Clique Esq.</b><span>Disparar Arma do Ritual</span></div>
+        <div class="control-item"><b>Espaço</b><span>Pular cutscene / prólogo</span></div>
+        <div class="control-item"><b>ESC</b><span>Pausar o jogo</span></div>
+      </div>
+      <p class="controls-tip">
+        Dica: a cada papel coletado, uma vela acende no <b>Altar Central</b> e o Figue fica mais rápido. Ao completar <b>7/7</b>, siga o feixe vermelho no céu!
+      </p>
+      <button id="btnCloseControls" class="btn btn-crimson">ENTENDI</button>
+    </div>
+  </div>
+
+  <!-- TELA 2: PRÓLOGO (3 SLIDES MÁQUINA DE ESCREVER) -->
+  <div id="prologueScreen" class="overlay prologue-overlay hidden">
+    <div class="prologue-box">
+      <div class="prologue-top-bar">
+        <div id="prologueTag" class="eyebrow">REGISTRO 01</div>
+        <span class="rec-indicator small"><i class="rec-dot"></i> FITA #07</span>
+      </div>
+      <h2 id="prologueTitle" class="prologue-title"></h2>
+      <p id="prologueText" class="prologue-text"></p>
+      <p id="prologueSub" class="prologue-sub"></p>
+      <div class="prologue-footer">
+        <span id="prologueStep" class="prologue-step">1 / 3</span>
+        <div class="prologue-btns">
+          <button id="btnPrologueSkip" class="btn btn-ghost small">PULAR PRÓLOGO</button>
+          <button id="btnPrologueNext" class="btn btn-crimson small">CONTINUAR →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE PAUSA -->
+  <div id="pauseScreen" class="overlay modal-overlay hidden">
+    <div class="panel-card compact">
+      <div class="eyebrow">JOGO PAUSADO</div>
+      <h2>NEBLINA EM ESPERA</h2>
+      <p class="panel-sub">O Figue continua ouvindo cada passo seu na floresta.</p>
+      <div class="stack-actions">
+        <button id="btnResume" class="btn btn-crimson">CONTINUAR</button>
+        <button id="btnRestartPause" class="btn btn-outline">REINICIAR NA FLORESTA</button>
+        <button id="btnBackMenuPause" class="btn btn-ghost">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA FINAL (VITÓRIA / DERROTA) -->
+  <div id="endScreen" class="overlay modal-overlay hidden">
+    <div class="panel-card compact">
+      <div id="endTag" class="eyebrow">FIM DE JOGO</div>
+      <h2 id="endTitle">THAIAN FOI PEGO</h2>
+      <p id="endText" class="panel-sub"></p>
+      <div id="endStats" class="end-stats"></div>
+      <div class="stack-actions">
+        <button id="btnPlayAgain" class="btn btn-crimson">JOGAR NOVAMENTE</button>
+        <button id="btnBackMenuEnd" class="btn btn-ghost">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
